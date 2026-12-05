@@ -301,7 +301,7 @@ namespace TS_SE_Tool
             Directory.CreateDirectory(Path.GetDirectoryName(_path));
 
             using HttpClient client = new HttpClient();
-            client.DefaultRequestHeaders.UserAgent.ParseAdd("TS-SE-Tool");
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("TS-Se-Tool-CE");
             client.Timeout = TimeSpan.FromMinutes(30);
 
             long total = -1;

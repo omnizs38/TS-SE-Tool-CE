@@ -1,4 +1,4 @@
-# TS SET — редактор сохранений для симуляторов грузовиков
+# TS-Se Tool CE — редактор сохранений для симуляторов грузовиков
 
 [English](README.md) | **Русский**
 
@@ -49,7 +49,7 @@ dotnet build "TS SE Tool.sln" -c Release
 При запуске программа проверяет обновления (не чаще раза в 24 часа) и может скачать и установить
 новую версию в один клик.
 
-* Лента обновлений: `https://github.com/omnizs38/TS-SE-Tool/releases/latest/download/fileData.txt`
+* Лента обновлений: `https://github.com/omnizs38/TS-SE-Tool-CE/releases/latest/download/fileData.txt`
 * Архив скачивается с CDN GitHub релизов параллельными диапазонными запросами (до 6 соединений,
   с откатом на обычную загрузку) и проверяется по SHA-512 перед установкой.
 * `updater.exe` заменяет файлы после закрытия программы.
@@ -71,7 +71,7 @@ dotnet build "TS SE Tool.sln" -c Release
 ## Авторы
 
 * Оригинальный автор: **LIPtoH** — <liptoh.codebase@gmail.com> — https://github.com/LIPtoH/TS-SE-Tool
-* Сопровождающий: **omnizs38** — https://github.com/omnizs38/TS-SE-Tool
+* Сопровождающий: **omnizs38** — https://github.com/omnizs38/TS-SE-Tool-CE
 
 ## Лицензия
 

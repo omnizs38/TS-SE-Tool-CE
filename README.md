@@ -1,4 +1,4 @@
-# TS SET — Truck Simulator Save Editor
+# TS-Se Tool CE — Truck Simulator Save Editor
 
 **English** | [Русский](README.ru.md)
 
@@ -48,7 +48,7 @@ and `updater`.
 The app checks for updates on startup (once per 24 hours) and can download and install a new version
 with one click.
 
-* Update feed: `https://github.com/omnizs38/TS-SE-Tool/releases/latest/download/fileData.txt`
+* Update feed: `https://github.com/omnizs38/TS-SE-Tool-CE/releases/latest/download/fileData.txt`
 * The archive is downloaded from the GitHub release CDN with parallel range requests (up to 6
   connections, single-stream fallback) and verified with SHA-512 before installation.
 * `updater.exe` replaces the files after the app exits.
@@ -70,7 +70,7 @@ The repository contains source code only; `img`, `lang` and `gameref` are distri
 ## Authors
 
 * Original author: **LIPtoH** — <liptoh.codebase@gmail.com> — https://github.com/LIPtoH/TS-SE-Tool
-* Maintainer: **omnizs38** — https://github.com/omnizs38/TS-SE-Tool
+* Maintainer: **omnizs38** — https://github.com/omnizs38/TS-SE-Tool-CE
 
 ## License
 
