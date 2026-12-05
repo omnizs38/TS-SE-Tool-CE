@@ -36,6 +36,9 @@ namespace TS_SE_Tool
         [STAThread]
         static void Main()
         {
+            // Per-monitor scaling for high DPI displays; must run before any window is created
+            Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
+
             // Assets are resolved relative to the executable, not the shortcut's working directory
             Directory.SetCurrentDirectory(AppContext.BaseDirectory);
             ExtractRuntimeAssets();

@@ -619,7 +619,7 @@ namespace TS_SE_Tool
                     DialogResult dr = MessageBox.Show("ZIP Archive Created.\r\nOpen destination folder?", "Success", MessageBoxButtons.YesNo, MessageBoxIcon.Information);
 
                     if (dr == DialogResult.Yes)
-                        System.Diagnostics.Process.Start(Directory.GetParent(zipFilePath).FullName);
+                        TS_SE_Tool.Utilities.IO_Utilities.OpenInShell(Directory.GetParent(zipFilePath).FullName);
                 }
                 catch { }
             }

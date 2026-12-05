@@ -126,30 +126,20 @@ namespace TS_SE_Tool
             string pdf_path = Directory.GetCurrentDirectory() + @"\HowTo.pdf";
 
             if (File.Exists(pdf_path))
-                Process.Start(pdf_path);
+                IO_Utilities.OpenInShell(pdf_path);
             else
                 MessageBox.Show("Missing manual. Try to repair via update", "HowTo.pdf not found");
         }
 
         private void youTubeVideoToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            Process.Start(Utilities.Web_Utilities.External.linkYoutubeTutorial);
+            IO_Utilities.OpenInShell(Utilities.Web_Utilities.External.linkYoutubeTutorial);
         }
 
         //Downloads
         private void checkGitHubRelesesToolStripMenuItem_Click(object sender, EventArgs e)
         {
-            Process.Start(Utilities.Web_Utilities.External.linGithubReleases);
-        }
-
-        private void checkTMPForumToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            Process.Start(Utilities.Web_Utilities.External.linTMPforum);
-        }
-
-        private void checkSCSForumToolStripMenuItem_Click(object sender, EventArgs e)
-        {
-            Process.Start(Utilities.Web_Utilities.External.linkSCSforum);
+            IO_Utilities.OpenInShell(Utilities.Web_Utilities.External.linGithubReleases);
         }
 
         private void latestStableToolStripMenuItem_Click(object sender, EventArgs e)
@@ -309,7 +299,7 @@ namespace TS_SE_Tool
         private void buttonOpenSaveFolder_Click(object sender, EventArgs e)
         {
             if (Directory.Exists(Globals.SavesHex[comboBoxSaves.SelectedIndex]))
-                Process.Start(Globals.SavesHex[comboBoxSaves.SelectedIndex]);
+                IO_Utilities.OpenInShell(Globals.SavesHex[comboBoxSaves.SelectedIndex]);
             //else
         }
 

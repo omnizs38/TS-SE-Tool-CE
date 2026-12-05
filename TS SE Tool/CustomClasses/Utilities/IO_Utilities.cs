@@ -15,6 +15,7 @@
 */
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -24,6 +25,12 @@ namespace TS_SE_Tool.Utilities
 {
     class IO_Utilities
     {
+        // .NET Core defaults UseShellExecute to false, so URLs, files and folders need it enabled explicitly
+        internal static void OpenInShell(string _path)
+        {
+            Process.Start(new ProcessStartInfo(_path) { UseShellExecute = true });
+        }
+
         internal static void DirectoryCopy(string _sourceDirName, string _destDirName, bool _copySubDirs)
         {
             DirectoryCopy(_sourceDirName, _destDirName, _copySubDirs, null);

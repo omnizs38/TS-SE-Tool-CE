@@ -107,19 +107,9 @@ namespace TS_SE_Tool
             linkLabelNewVersion.Links[0].Enabled = false;
         }
         //Links
-        private void linkFirst_Click(object sender, EventArgs e)
-        {
-            Process.Start(Utilities.Web_Utilities.External.linkSCSforum);
-        }
-
-        private void linkSecond_Click(object sender, EventArgs e)
-        {
-            Process.Start(Utilities.Web_Utilities.External.linTMPforum);
-        }
-
         private void linkLabelGitHub_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
-            Process.Start(Utilities.Web_Utilities.External.linGithubReleasesLatest);
+            IO_Utilities.OpenInShell(Utilities.Web_Utilities.External.linGithubReleasesLatest);
         }
 
         private void linkLabelHelpLocalPDF_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
@@ -127,14 +117,14 @@ namespace TS_SE_Tool
             string file = "HowTo.pdf";
 
             if (File.Exists(file))
-                Process.Start(file);
+                IO_Utilities.OpenInShell(file);
             else
                 MessageBox.Show("Missing manual. Try to repair via update", "HowTo.pdf not found");
         }
 
         private void linkLabelHelpYouTube_LinkClicked(object sender, LinkLabelLinkClickedEventArgs e)
         {
-            Process.Start(Utilities.Web_Utilities.External.linkYoutubeTutorial);
+            IO_Utilities.OpenInShell(Utilities.Web_Utilities.External.linkYoutubeTutorial);
         }
         //Main button
         private void buttonOK_Click(object sender, EventArgs e)
@@ -153,7 +143,7 @@ namespace TS_SE_Tool
 
             DialogResult result = MessageBox.Show("This will open " + url + " web-page.\nDo you want to continue?", "Support developer", MessageBoxButtons.YesNo, MessageBoxIcon.Exclamation, MessageBoxDefaultButton.Button2);
             if (result == DialogResult.Yes)
-                System.Diagnostics.Process.Start(url);
+                IO_Utilities.OpenInShell(url);
         }
 
         //Extra

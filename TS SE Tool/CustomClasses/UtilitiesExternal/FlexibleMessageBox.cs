@@ -753,7 +753,7 @@ namespace JR.Utils.GUI.Forms
                 try
                 {
                     Cursor.Current = Cursors.WaitCursor;
-                    Process.Start(e.LinkText);
+                    TS_SE_Tool.Utilities.IO_Utilities.OpenInShell(e.LinkText);
                 }
                 catch (Exception)
                 {

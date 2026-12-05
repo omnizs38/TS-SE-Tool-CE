@@ -469,29 +469,87 @@ namespace TS_SE_Tool
             //Online
             foreach(string entry in SiiNunitData.Economy.stored_online_gps_behind_waypoints)
             {
-                GPSbehindOnline.Add(entry, new List<string>());
+                GPSbehindOnline.Add(entry, GetGPSRawLines(entry));
             }
 
             foreach (string entry in SiiNunitData.Economy.stored_online_gps_ahead_waypoints)
             {
-                GPSaheadOnline.Add(entry, new List<string>());
+                GPSaheadOnline.Add(entry, GetGPSRawLines(entry));
             }
 
             //Offline
             //Normal
             foreach (string entry in SiiNunitData.Economy.stored_gps_behind_waypoints)
             {
-                GPSbehind.Add(entry, new List<string>());
+                GPSbehind.Add(entry, GetGPSRawLines(entry));
             }
 
             foreach (string entry in SiiNunitData.Economy.stored_gps_ahead_waypoints)
             {
-                GPSahead.Add(entry, new List<string>());
+                GPSahead.Add(entry, GetGPSRawLines(entry));
             }
             //Avoid
             foreach (string entry in SiiNunitData.Economy.stored_gps_avoid_waypoints)
             {
-                GPSAvoid.Add(entry, new List<string>());
+                GPSAvoid.Add(entry, GetGPSRawLines(entry));
+            }
+        }
+
+        //Raw lines keep fields this build does not know about, so newer save versions survive a copy/paste
+        private List<string> GetGPSRawLines(string _nameless)
+        {
+            if (SiiNunitData.RawBlocks.TryGetValue(_nameless, out List<string> rawLines))
+                return rawLines;
+
+            return new List<string>();
+        }
+
+        private void PrepareGPSWrite()
+        {
+            WriteGPSWaypoints(GPSbehind, SiiNunitData.Economy.stored_gps_behind_waypoints);
+            WriteGPSWaypoints(GPSahead, SiiNunitData.Economy.stored_gps_ahead_waypoints);
+            WriteGPSWaypoints(GPSAvoid, SiiNunitData.Economy.stored_gps_avoid_waypoints);
+        }
+
+        private void WriteGPSWaypoints(Dictionary<string, List<string>> _waypoints, List<string> _saveIds)
+        {
+            //Never wipe stored paths when the dictionary was not loaded
+            if (_waypoints.Count == 0 && _saveIds.Count > 0)
+                return;
+
+            _saveIds.Clear();
+
+            foreach (KeyValuePair<string, List<string>> entry in _waypoints)
+            {
+                _saveIds.Add(entry.Key);
+
+                if (!SiiNunitData.SiiNitems.ContainsKey(entry.Key))
+                    SiiNunitData.SiiNitems.Add(entry.Key, new GPS_waypoint_Storage(entry.Value.ToArray()));
+            }
+        }
+
+        //Cargo Market edits cargo_offer_seeds on the city/company view models, so copy them back before writing
+        private void PrepareCargoSeedsWrite()
+        {
+            foreach (string companyKey in SiiNunitData.Economy.companies)
+            {
+                string[] chunks = companyKey.Split(new char[] { '.' });
+
+                if (chunks.Length < 4)
+                    continue;
+
+                City tempcity = CitiesList.Find(x => x.CityName == chunks[3]);
+
+                if (tempcity == null)
+                    continue;
+
+                Company tempcompany = tempcity.Companies.Find(x => x.CompanyName == chunks[2]);
+
+                if (tempcompany == null)
+                    continue;
+
+                Save.Items.Company siiCompany = (Save.Items.Company)SiiNunitData.SiiNitems[companyKey];
+                siiCompany.cargo_offer_seeds = new List<uint>(tempcompany.CargoSeeds);
             }
         }
 

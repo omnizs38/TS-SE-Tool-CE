@@ -46,8 +46,6 @@ namespace TS_SE_Tool.Utilities
         internal string linkHelpDeveloper = "https://www.paypal.me/LIPtoHCode";
         internal string linkMailDeveloper = "https://github.com/omnizs38/TS-SE-Tool-CE/issues";
 
-        internal string linkSCSforum = "https://forum.scssoft.com/viewtopic.php?f=34&t=266092";
-        internal string linTMPforum = "https://forum.truckersmp.com/index.php?/topic/79561-ts-saveeditor-tool";
         internal string linGithub = "https://github.com/omnizs38/TS-SE-Tool-CE";
 
         internal string linGithubReleases = "https://github.com/omnizs38/TS-SE-Tool-CE/releases";

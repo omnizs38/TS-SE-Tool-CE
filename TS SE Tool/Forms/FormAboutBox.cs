@@ -68,6 +68,8 @@ namespace TS_SE_Tool
             }
             //
             textBoxDescription.Text = "";
+            textBoxDescription.Text += "WARNING: The author is not responsible for corrupted, lost or otherwise damaged save files.\r\nAlways back up your saves before editing.\r\n";
+            textBoxDescription.Text += "ВНИМАНИЕ: Автор не несёт ответственности за повреждённые, потерянные или испорченные сохранения.\r\nВсегда делайте резервную копию перед редактированием.\r\n\r\n";
             textBoxDescription.Text += "Original author: LIPtoH <liptoh.codebase@gmail.com>\r\nhttps://github.com/LIPtoH/TS-SE-Tool\r\n\r\n";
             textBoxDescription.Text += "Maintained by: omnizs38\r\n" + Utilities.Web_Utilities.External.linGithub + "\r\n\r\n";
             textBoxDescription.Text += "Tools and projects used in this project:\r\n\r\n";
@@ -90,7 +92,7 @@ namespace TS_SE_Tool
             
             DialogResult result = MessageBox.Show("This will open " + url + " web-page.\nDo you want to continue?", "Support developer", MessageBoxButtons.YesNo, MessageBoxIcon.Exclamation,MessageBoxDefaultButton.Button2);
             if (result == DialogResult.Yes)
-                System.Diagnostics.Process.Start(url);
+                Utilities.IO_Utilities.OpenInShell(url);
         }
     }
 }

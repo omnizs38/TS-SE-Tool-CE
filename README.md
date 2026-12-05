@@ -85,6 +85,11 @@ also scans the binaries on VirusTotal and puts the report links into the release
 * Original author: **LIPtoH** — <liptoh.codebase@gmail.com> — https://github.com/LIPtoH/TS-SE-Tool
 * Maintainer: **omnizs38** — https://github.com/omnizs38/TS-SE-Tool-CE
 
+## Disclaimer
+
+Back up your save files before editing. This tool modifies game saves directly; the author is
+not responsible for corrupted, lost or otherwise damaged saves, profiles or game progress.
+
 ## License
 
 Apache License 2.0 — see [LICENSE](LICENSE). Original copyright notices are kept, see [NOTICE](NOTICE).

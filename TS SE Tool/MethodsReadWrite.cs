@@ -224,8 +224,8 @@ namespace TS_SE_Tool
         {
             string[] imgpaths;
 
-            string[] imgNames = new string[] { "Language", "github", "SCS", "TMP", "PDF", "YouTube", "ProgramSettings", "Settings", "Cross", "Info", "Download", "Question", "NetworkCloud", "Reload", "EditList" };
-            imgpaths = new string[] { @"img\UI\globe.png", @"img\UI\github.png", @"img\UI\SCS.png", @"img\UI\TMP.png", @"img\UI\PDF.png", @"img\UI\YouTube.png", @"img\UI\pSettings.png", @"img\UI\cogwheel.png",
+            string[] imgNames = new string[] { "Language", "github", "PDF", "YouTube", "ProgramSettings", "Settings", "Cross", "Info", "Download", "Question", "NetworkCloud", "Reload", "EditList" };
+            imgpaths = new string[] { @"img\UI\globe.png", @"img\UI\github.png", @"img\UI\PDF.png", @"img\UI\YouTube.png", @"img\UI\pSettings.png", @"img\UI\cogwheel.png",
                                     @"img\UI\quit.png", @"img\UI\info.png", @"img\UI\download.png", @"img\UI\question.png", @"img\UI\networkCloud.png", @"img\UI\reload.png", @"img\UI\edit.png"};
 
             for(int i = 0; i < imgpaths.Length; i++)
@@ -241,11 +241,6 @@ namespace TS_SE_Tool
             ms = new MemoryStream();
             ImageFromDDS(@"img\gas_ico.dds").Save(ms, ImageFormat.Png);
             RefuelImg = Image.FromStream(ms);
-            ms.Dispose();
-
-            ms = new MemoryStream();
-            ImageFromDDS(@"img\customize_p.dds").Save(ms, ImageFormat.Png);
-            CustomizeImg = Image.FromStream(ms);
             ms.Dispose();
 
             imgpaths = new string[] { @"img\" + GameType + @"\adr_1.dds", @"img\" + GameType + @"\adr_2.dds", @"img\" + GameType + @"\adr_3.dds", @"img\" + GameType + @"\adr_4.dds", @"img\" + GameType + @"\adr_6.dds", @"img\" + GameType + @"\adr_8.dds" };
@@ -956,6 +951,8 @@ namespace TS_SE_Tool
                 PrepareCompaniesJobWrite();
                 PrepareDriversTrucksWrite();
                 PrepareVisitedCitiesWrite();
+                PrepareCargoSeedsWrite();
+                PrepareGPSWrite();
 
                 PrepareUserColors();
 

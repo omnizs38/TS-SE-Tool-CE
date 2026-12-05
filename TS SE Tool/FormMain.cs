@@ -146,7 +146,7 @@ namespace TS_SE_Tool
         private DataTable DistancesTable; //Program
 
         private Bitmap ProgressBarGradient; //Program
-        private Image RepairImg, RefuelImg, CustomizeImg, PlayerCompanyLogo; //Program
+        private Image RepairImg, RefuelImg, PlayerCompanyLogo; //Program
 
         private Image[] ADRImgS, ADRImgSGrey, SkillImgSBG, SkillImgS, GaragesImg, GaragesHQImg, CitiesImg, UrgencyImg, CargoTypeImg, CargoType2Img, 
             TruckPartsImg, TrailerPartsImg, GameIconeImg; //Program
@@ -278,7 +278,7 @@ namespace TS_SE_Tool
             if(!Directory.Exists(folderPath))
                 Directory.CreateDirectory(folderPath);
 
-            Process.Start(folderPath);
+            IO_Utilities.OpenInShell(folderPath);
 
             //Copy default files
 

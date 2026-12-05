@@ -46,8 +46,6 @@ namespace TS_SE_Tool
             this.toolStripMenuItemDownload = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripMenuItemCheckUpdates = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripSeparator5 = new System.Windows.Forms.ToolStripSeparator();
-            this.checkSCSForumToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
-            this.checkTMPForumToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.checkGitHubRelesesToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.comboBoxProfiles = new System.Windows.Forms.ComboBox();
             this.buttonProfilesAndSavesRefreshAll = new System.Windows.Forms.Button();
@@ -186,7 +184,6 @@ namespace TS_SE_Tool
             this.labelCargoMarketCity = new System.Windows.Forms.Label();
             this.comboBoxSourceCargoMarketCompany = new System.Windows.Forms.ComboBox();
             this.tabPageConvoyTools = new System.Windows.Forms.TabPage();
-            this.label5 = new System.Windows.Forms.Label();
             this.tableLayoutPanel1 = new System.Windows.Forms.TableLayoutPanel();
             this.buttonConvoyToolsGPSCurrentPositionCopy = new System.Windows.Forms.Button();
             this.buttonConvoyToolsGPSCurrentPositionPaste = new System.Windows.Forms.Button();
@@ -375,8 +372,6 @@ namespace TS_SE_Tool
             this.toolStripMenuItemDownload.DropDownItems.AddRange(new System.Windows.Forms.ToolStripItem[] {
             this.toolStripMenuItemCheckUpdates,
             this.toolStripSeparator5,
-            this.checkSCSForumToolStripMenuItem,
-            this.checkTMPForumToolStripMenuItem,
             this.checkGitHubRelesesToolStripMenuItem});
             this.toolStripMenuItemDownload.Name = "toolStripMenuItemDownload";
             this.toolStripMenuItemDownload.Size = new System.Drawing.Size(128, 22);
@@ -393,20 +388,6 @@ namespace TS_SE_Tool
             // 
             this.toolStripSeparator5.Name = "toolStripSeparator5";
             this.toolStripSeparator5.Size = new System.Drawing.Size(192, 6);
-            // 
-            // checkSCSForumToolStripMenuItem
-            // 
-            this.checkSCSForumToolStripMenuItem.Name = "checkSCSForumToolStripMenuItem";
-            this.checkSCSForumToolStripMenuItem.Size = new System.Drawing.Size(195, 22);
-            this.checkSCSForumToolStripMenuItem.Text = "Check SCS Forum";
-            this.checkSCSForumToolStripMenuItem.Click += new System.EventHandler(this.checkSCSForumToolStripMenuItem_Click);
-            // 
-            // checkTMPForumToolStripMenuItem
-            // 
-            this.checkTMPForumToolStripMenuItem.Name = "checkTMPForumToolStripMenuItem";
-            this.checkTMPForumToolStripMenuItem.Size = new System.Drawing.Size(195, 22);
-            this.checkTMPForumToolStripMenuItem.Text = "Check TMP Forum";
-            this.checkTMPForumToolStripMenuItem.Click += new System.EventHandler(this.checkTMPForumToolStripMenuItem_Click);
             // 
             // checkGitHubRelesesToolStripMenuItem
             // 
@@ -1118,12 +1099,10 @@ namespace TS_SE_Tool
             // 
             // tableLayoutPanelUserTruckControls
             // 
-            this.tableLayoutPanelUserTruckControls.ColumnCount = 4;
+            this.tableLayoutPanelUserTruckControls.ColumnCount = 3;
             this.tableLayoutPanelUserTruckControls.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tableLayoutPanelUserTruckControls.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 54F));
             this.tableLayoutPanelUserTruckControls.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 54F));
-            this.tableLayoutPanelUserTruckControls.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 54F));
-            this.tableLayoutPanelUserTruckControls.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 20F));
             this.tableLayoutPanelUserTruckControls.Controls.Add(this.buttonUserTruckSwitchCurrent, 0, 0);
             this.tableLayoutPanelUserTruckControls.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tableLayoutPanelUserTruckControls.Location = new System.Drawing.Point(150, 27);
@@ -1496,10 +1475,8 @@ namespace TS_SE_Tool
             // 
             // tableLayoutPanelUserTrailerControls
             // 
-            this.tableLayoutPanelUserTrailerControls.ColumnCount = 4;
+            this.tableLayoutPanelUserTrailerControls.ColumnCount = 2;
             this.tableLayoutPanelUserTrailerControls.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanelUserTrailerControls.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 54F));
-            this.tableLayoutPanelUserTrailerControls.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 54F));
             this.tableLayoutPanelUserTrailerControls.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Absolute, 54F));
             this.tableLayoutPanelUserTrailerControls.Controls.Add(this.buttonUserTrailerSwitchCurrent, 0, 0);
             this.tableLayoutPanelUserTrailerControls.Dock = System.Windows.Forms.DockStyle.Fill;
@@ -2104,7 +2081,6 @@ namespace TS_SE_Tool
             // 
             // tabPageConvoyTools
             // 
-            this.tabPageConvoyTools.Controls.Add(this.label5);
             this.tabPageConvoyTools.Controls.Add(this.tableLayoutPanel1);
             this.tabPageConvoyTools.Location = new System.Drawing.Point(4, 28);
             this.tabPageConvoyTools.Name = "tabPageConvoyTools";
@@ -2113,16 +2089,6 @@ namespace TS_SE_Tool
             this.tabPageConvoyTools.TabIndex = 4;
             this.tabPageConvoyTools.Text = "Convoy Control";
             this.tabPageConvoyTools.UseVisualStyleBackColor = true;
-            // 
-            // label5
-            // 
-            this.label5.Font = new System.Drawing.Font("Microsoft Sans Serif", 21.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.label5.Location = new System.Drawing.Point(6, 159);
-            this.label5.Name = "label5";
-            this.label5.Size = new System.Drawing.Size(558, 155);
-            this.label5.TabIndex = 8;
-            this.label5.Text = "Work In Progress";
-            this.label5.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // tableLayoutPanel1
             // 
@@ -2135,7 +2101,6 @@ namespace TS_SE_Tool
             this.tableLayoutPanel1.Controls.Add(this.buttonConvoyToolsGPSStoredGPSPathPaste, 1, 1);
             this.tableLayoutPanel1.Controls.Add(this.buttonConvoyToolsGPSTruckPositionMultySavePaste, 1, 2);
             this.tableLayoutPanel1.Controls.Add(this.buttonConvoyToolsGPSTruckPositionMultySaveCopy, 0, 2);
-            this.tableLayoutPanel1.Enabled = false;
             this.tableLayoutPanel1.Location = new System.Drawing.Point(6, 6);
             this.tableLayoutPanel1.Name = "tableLayoutPanel1";
             this.tableLayoutPanel1.RowCount = 3;
@@ -2696,7 +2661,6 @@ namespace TS_SE_Tool
         private System.Windows.Forms.ComboBox comboBoxFreightMarketTrailerVariant;
         private System.Windows.Forms.ComboBox comboBoxFreightMarketTrailerDef;
         private System.Windows.Forms.Label labelFreightMarketTrailer;
-        private System.Windows.Forms.Label label5;
         private System.Windows.Forms.TableLayoutPanel tableLayoutPanel1;
         private System.Windows.Forms.TableLayoutPanel tableLayoutPanel2;
         private System.Windows.Forms.TableLayoutPanel tableLayoutPanel4;
@@ -2734,8 +2698,6 @@ namespace TS_SE_Tool
         private System.Windows.Forms.TableLayoutPanel tableLayoutPanel17;
         private System.Windows.Forms.Button buttonUserCompanyGaragesManage;
         private System.Windows.Forms.ToolStripMenuItem toolStripMenuItemDownload;
-        private System.Windows.Forms.ToolStripMenuItem checkSCSForumToolStripMenuItem;
-        private System.Windows.Forms.ToolStripMenuItem checkTMPForumToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem checkGitHubRelesesToolStripMenuItem;
         private System.Windows.Forms.ToolStripSeparator toolStripSeparator4;
         private System.Windows.Forms.ToolStripMenuItem toolStripMenuItemCheckUpdates;

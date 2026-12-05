@@ -286,3 +286,6 @@ dist/
 # --- generated release assets ---
 TS SE Tool/RuntimeAssets/
 TS SE Tool/RuntimeAssets.zip
+
+# --- local agent instructions ---
+AGENTS.md

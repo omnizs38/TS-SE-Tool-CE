@@ -40,18 +40,6 @@ namespace TS_SE_Tool
             int pHeight = RepairImg.Height, pOffset = 5, tOffset = comboBoxUserTruckCompanyTrucks.Location.Y;
             int topbutoffset = comboBoxUserTruckCompanyTrucks.Location.X + comboBoxUserTruckCompanyTrucks.Width + pOffset;
 
-            Button buttonInfo = new Button();
-            tableLayoutPanelUserTruckControls.Controls.Add(buttonInfo, 3, 0);
-            buttonInfo.FlatStyle = FlatStyle.Flat;
-            buttonInfo.Size = new Size(CustomizeImg.Width, CustomizeImg.Height);
-            buttonInfo.Name = "buttonTruckInfo";
-            buttonInfo.BackgroundImage = CustomizeImg;
-            buttonInfo.BackgroundImageLayout = ImageLayout.Zoom;
-            buttonInfo.Text = "";
-            buttonInfo.FlatAppearance.BorderSize = 0;
-            buttonInfo.Enabled = false;
-            buttonInfo.Dock = DockStyle.Fill;
-
             Button buttonR = new Button();
             tableLayoutPanelUserTruckControls.Controls.Add(buttonR, 1, 0);
             buttonR.FlatStyle = FlatStyle.Flat;
@@ -660,8 +648,8 @@ namespace TS_SE_Tool
         {
             Control TMP;
 
-            string[] buttons = { "buttonTruckReFuel", "buttonTruckRepair", "buttonTruckInfo" };
-            Image[] images = { RefuelImg, RepairImg, CustomizeImg };
+            string[] buttons = { "buttonTruckReFuel", "buttonTruckRepair" };
+            Image[] images = { RefuelImg, RepairImg };
 
             for (int i = 0; i < buttons.Count(); i++)
             {

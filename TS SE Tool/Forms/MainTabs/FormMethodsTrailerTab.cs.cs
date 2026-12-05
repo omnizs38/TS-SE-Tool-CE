@@ -53,18 +53,6 @@ namespace TS_SE_Tool
             buttonR.Dock = DockStyle.Fill;
             buttonR.Click += new EventHandler(buttonTrailerRepair_Click);
             buttonR.EnabledChanged += new EventHandler(buttonTrailerElRepair_EnabledChanged);
-
-            Button buttonInfo = new Button();
-            tableLayoutPanelUserTrailerControls.Controls.Add(buttonInfo, 3, 0);
-            buttonInfo.FlatStyle = FlatStyle.Flat;
-            buttonInfo.Size = new Size(CustomizeImg.Width, CustomizeImg.Height);
-            buttonInfo.Name = "buttonTrailerInfo";
-            buttonInfo.BackgroundImage = ConvertBitmapToGrayscale(CustomizeImg);
-            buttonInfo.BackgroundImageLayout = ImageLayout.Zoom;
-            buttonInfo.Text = "";
-            buttonInfo.FlatAppearance.BorderSize = 0;
-            buttonInfo.Enabled = false;
-            buttonInfo.Dock = DockStyle.Fill;
         }
 
         private void CreateTrailerPanelPartsControls()
@@ -681,8 +669,8 @@ namespace TS_SE_Tool
         {
             Control tmpControl;
 
-            string[] buttons = { "buttonTrailerRepair", "buttonTrailerInfo" };
-            Image[] images = { RepairImg, CustomizeImg };
+            string[] buttons = { "buttonTrailerRepair" };
+            Image[] images = { RepairImg };
 
             for (int i = 0; i < buttons.Count(); i++)
             {

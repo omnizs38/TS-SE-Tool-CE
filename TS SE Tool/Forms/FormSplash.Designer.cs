@@ -49,10 +49,6 @@ namespace TS_SE_Tool
             this.labelTSSE = new System.Windows.Forms.Label();
             this.labelVersion = new System.Windows.Forms.Label();
             this.labelDownloadDescription = new System.Windows.Forms.Label();
-            this.tableLayoutPanel4 = new System.Windows.Forms.TableLayoutPanel();
-            this.labelor = new System.Windows.Forms.Label();
-            this.linkSecond = new System.Windows.Forms.LinkLabel();
-            this.linkFirst = new System.Windows.Forms.LinkLabel();
             this.labelHowtoDescription = new System.Windows.Forms.Label();
             this.tableLayoutPanel3 = new System.Windows.Forms.TableLayoutPanel();
             this.linkLabelHelpLocalPDF = new System.Windows.Forms.LinkLabel();
@@ -64,7 +60,6 @@ namespace TS_SE_Tool
             this.labelSupportDev = new System.Windows.Forms.Label();
             this.tableLayoutPanel1.SuspendLayout();
             this.tableLayoutPanel2.SuspendLayout();
-            this.tableLayoutPanel4.SuspendLayout();
             this.tableLayoutPanel3.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -101,7 +96,6 @@ namespace TS_SE_Tool
             this.tableLayoutPanel2.Controls.Add(this.labelTSSE, 0, 1);
             this.tableLayoutPanel2.Controls.Add(this.labelVersion, 0, 2);
             this.tableLayoutPanel2.Controls.Add(this.labelDownloadDescription, 0, 4);
-            this.tableLayoutPanel2.Controls.Add(this.tableLayoutPanel4, 0, 5);
             this.tableLayoutPanel2.Controls.Add(this.labelHowtoDescription, 0, 7);
             this.tableLayoutPanel2.Controls.Add(this.tableLayoutPanel3, 0, 8);
             this.tableLayoutPanel2.Controls.Add(this.linkLabelNewVersion, 0, 3);
@@ -159,61 +153,8 @@ namespace TS_SE_Tool
             this.labelDownloadDescription.Name = "labelDownloadDescription";
             this.labelDownloadDescription.Size = new System.Drawing.Size(254, 13);
             this.labelDownloadDescription.TabIndex = 2;
-            this.labelDownloadDescription.Text = "You can download latest version from";
+            this.labelDownloadDescription.Text = "Download the latest version from GitHub:";
             this.labelDownloadDescription.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // tableLayoutPanel4
-            // 
-            this.tableLayoutPanel4.ColumnCount = 3;
-            this.tableLayoutPanel4.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 40F));
-            this.tableLayoutPanel4.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 20F));
-            this.tableLayoutPanel4.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 40F));
-            this.tableLayoutPanel4.Controls.Add(this.labelor, 1, 0);
-            this.tableLayoutPanel4.Controls.Add(this.linkSecond, 2, 0);
-            this.tableLayoutPanel4.Controls.Add(this.linkFirst, 0, 0);
-            this.tableLayoutPanel4.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tableLayoutPanel4.Location = new System.Drawing.Point(3, 133);
-            this.tableLayoutPanel4.Name = "tableLayoutPanel4";
-            this.tableLayoutPanel4.RowCount = 1;
-            this.tableLayoutPanel4.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tableLayoutPanel4.Size = new System.Drawing.Size(254, 24);
-            this.tableLayoutPanel4.TabIndex = 8;
-            // 
-            // labelor
-            // 
-            this.labelor.AutoSize = true;
-            this.labelor.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.labelor.Location = new System.Drawing.Point(104, 0);
-            this.labelor.Name = "labelor";
-            this.labelor.Size = new System.Drawing.Size(44, 24);
-            this.labelor.TabIndex = 5;
-            this.labelor.Text = "or";
-            this.labelor.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // linkSecond
-            // 
-            this.linkSecond.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.linkSecond.Location = new System.Drawing.Point(154, 0);
-            this.linkSecond.Name = "linkSecond";
-            this.linkSecond.Size = new System.Drawing.Size(97, 24);
-            this.linkSecond.TabIndex = 4;
-            this.linkSecond.TabStop = true;
-            this.linkSecond.Text = "TruckersMP Forum";
-            this.linkSecond.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            this.linkSecond.Click += new System.EventHandler(this.linkSecond_Click);
-            // 
-            // linkFirst
-            // 
-            this.linkFirst.AutoSize = true;
-            this.linkFirst.Dock = System.Windows.Forms.DockStyle.Right;
-            this.linkFirst.Location = new System.Drawing.Point(38, 0);
-            this.linkFirst.Name = "linkFirst";
-            this.linkFirst.Size = new System.Drawing.Size(60, 24);
-            this.linkFirst.TabIndex = 3;
-            this.linkFirst.TabStop = true;
-            this.linkFirst.Text = "SCS Forum";
-            this.linkFirst.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            this.linkFirst.Click += new System.EventHandler(this.linkFirst_Click);
             // 
             // labelHowtoDescription
             // 
@@ -344,8 +285,6 @@ namespace TS_SE_Tool
             this.tableLayoutPanel1.ResumeLayout(false);
             this.tableLayoutPanel2.ResumeLayout(false);
             this.tableLayoutPanel2.PerformLayout();
-            this.tableLayoutPanel4.ResumeLayout(false);
-            this.tableLayoutPanel4.PerformLayout();
             this.tableLayoutPanel3.ResumeLayout(false);
             this.tableLayoutPanel3.PerformLayout();
             this.ResumeLayout(false);
@@ -360,15 +299,11 @@ namespace TS_SE_Tool
         private System.Windows.Forms.Label labelTSSE;
         private System.Windows.Forms.Label labelVersion;
         private System.Windows.Forms.Label labelDownloadDescription;
-        private System.Windows.Forms.LinkLabel linkFirst;
-        private System.Windows.Forms.LinkLabel linkSecond;
-        private System.Windows.Forms.Label labelor;
         private System.Windows.Forms.Label labelHowtoDescription;
         private System.Windows.Forms.TableLayoutPanel tableLayoutPanel3;
         private System.Windows.Forms.LinkLabel linkLabelHelpLocalPDF;
         private System.Windows.Forms.LinkLabel linkLabelHelpYouTube;
         private System.Windows.Forms.Label labelor2;
-        private System.Windows.Forms.TableLayoutPanel tableLayoutPanel4;
         private System.Windows.Forms.LinkLabel linkLabelNewVersion;
         private System.Windows.Forms.LinkLabel linkLabelGitHub;
         private System.Windows.Forms.Button buttonSupport;
