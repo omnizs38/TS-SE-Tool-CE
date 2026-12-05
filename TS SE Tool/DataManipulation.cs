@@ -1,4 +1,4 @@
-﻿/*
+/*
    Copyright 2016-2022 LIPtoH <liptoh.codebase@gmail.com>
 
    Licensed under the Apache License, Version 2.0 (the "License");
@@ -18,13 +18,13 @@ using System.Windows.Forms;
 using System.Linq;
 using System.IO;
 using System.Data;
-using System.Data.SqlServerCe;
+using Microsoft.Data.Sqlite;
 using System.Collections.Generic;
 using System.Threading;
 using System.Drawing;
 using System.Globalization;
 using System.Collections;
-using ErikEJ.SqlCe;
+
 using System.ComponentModel;
 using System.Reflection;
 using System.Text.RegularExpressions;
@@ -975,10 +975,13 @@ namespace TS_SE_Tool
         }
 
         //Create DB
+        private static SqliteConnection NewDBConnection(string fileName)
+        {
+            return new SqliteConnection("Data Source=" + fileName + ";Foreign Keys=True");
+        }
+
         private void CreateDatabase(string fileName)
         {
-            string connectionString;
-
             if(!Directory.Exists("dbs"))
             {
                 Directory.CreateDirectory("dbs");
@@ -989,15 +992,9 @@ namespace TS_SE_Tool
                 //Create
                 UpdateStatusBarMessage.ShowStatusMessage(SMStatus.Error, "message_database_missing_creating_db");
 
-                connectionString = string.Format("DataSource ='{0}';", fileName);
-
-                SqlCeEngine Engine = new SqlCeEngine(connectionString);
-
-                Engine.CreateDatabase();
+                CreateDatabaseStructure();
 
                 UpdateStatusBarMessage.ShowStatusMessage(SMStatus.Info, "message_database_created");
-
-                CreateDatabaseStructure();
             }
             else
             {
@@ -1017,205 +1014,56 @@ namespace TS_SE_Tool
 
             string[] splitDBver = DBVersion.Split(new char[] { '.' });
 
-            sql += "CREATE TABLE DatabaseDetails (ID_DBline INT IDENTITY(1,1) PRIMARY KEY, GameName NVARCHAR(8) NOT NULL, SaveVersion INT NOT NULL, ProfileName NVARCHAR(128) NOT NULL, " +
-                "V1 numeric(4,0) NOT NULL, V2 numeric(4,0) NOT NULL, V3 numeric(4,0) NOT NULL, V4 numeric(4,0) NOT NULL, ReadableName NVARCHAR(30) NOT NULL);";
+            sql += "CREATE TABLE DatabaseDetails (ID_DBline INTEGER PRIMARY KEY AUTOINCREMENT, GameName TEXT NOT NULL, SaveVersion INTEGER NOT NULL, ProfileName TEXT NOT NULL, " +
+                "V1 INTEGER NOT NULL, V2 INTEGER NOT NULL, V3 INTEGER NOT NULL, V4 INTEGER NOT NULL, ReadableName TEXT NOT NULL);";
             sql += "INSERT INTO [DatabaseDetails] (GameName, SaveVersion, ProfileName, V1, V2, V3, V4, ReadableName) VALUES ('" + GameType + "', 0, '" + Path.GetFileName(Globals.ProfilesHex[comboBoxProfiles.SelectedIndex]) + "','" +
                 splitDBver[0] + "','" + splitDBver[1] + "','" + splitDBver[2] + "','" + splitDBver[3] + "','" + Utilities.TextUtilities.FromHexToString(Globals.SelectedProfile) + "');";
 
-            sql += "CREATE TABLE Dependencies (ID_dep INT IDENTITY(1,1) PRIMARY KEY, Dependency NVARCHAR(256) NOT NULL);";
+            sql += "CREATE TABLE Dependencies (ID_dep INTEGER PRIMARY KEY AUTOINCREMENT, Dependency TEXT NOT NULL);";
 
-            sql += "CREATE TABLE CitysTable (ID_city INT IDENTITY(1,1) PRIMARY KEY, CityName NVARCHAR(32) NOT NULL);";
+            sql += "CREATE TABLE CitysTable (ID_city INTEGER PRIMARY KEY AUTOINCREMENT, CityName TEXT NOT NULL);";
 
-            sql += "CREATE TABLE CompaniesTable (ID_company INT IDENTITY(1,1) PRIMARY KEY, CompanyName NVARCHAR(32) NOT NULL);";
+            sql += "CREATE TABLE CompaniesTable (ID_company INTEGER PRIMARY KEY AUTOINCREMENT, CompanyName TEXT NOT NULL);";
 
-            sql += "CREATE TABLE CargoesTable (ID_cargo INT IDENTITY(1,1) PRIMARY KEY, CargoName NVARCHAR(32) NOT NULL);";
+            sql += "CREATE TABLE CargoesTable (ID_cargo INTEGER PRIMARY KEY AUTOINCREMENT, CargoName TEXT NOT NULL);";
 
-            sql += "CREATE TABLE TrailerDefinitionTable (ID_trailerD INT IDENTITY(1,1) PRIMARY KEY, TrailerDefinitionName NVARCHAR(64) NOT NULL);";
-            sql += "CREATE UNIQUE INDEX [Idx_Uniq] ON [TrailerDefinitionTable] ([TrailerDefinitionName]);";
+            sql += "CREATE TABLE TrailerDefinitionTable (ID_trailerD INTEGER PRIMARY KEY AUTOINCREMENT, TrailerDefinitionName TEXT NOT NULL);";
+            sql += "CREATE UNIQUE INDEX Idx_TrailerDefinitionName ON TrailerDefinitionTable (TrailerDefinitionName);";
 
-            sql += "CREATE TABLE CargoesToTrailerDefinitionTable (ID_trailerCtD INT IDENTITY(1,1) PRIMARY KEY, CargoID INT NOT NULL, TrailerDefinitionID INT NOT NULL, CargoType INT NOT NULL);";
-            sql += "ALTER TABLE CargoesToTrailerDefinitionTable ADD FOREIGN KEY(CargoID) REFERENCES CargoesTable(ID_cargo);";
-            sql += "ALTER TABLE CargoesToTrailerDefinitionTable ADD FOREIGN KEY(TrailerDefinitionID) REFERENCES TrailerDefinitionTable(ID_trailerD);";
-            sql += "CREATE UNIQUE INDEX [Idx_Uniq] ON [CargoesToTrailerDefinitionTable] ([CargoID],[TrailerDefinitionID]);";
+            sql += "CREATE TABLE CargoesToTrailerDefinitionTable (ID_trailerCtD INTEGER PRIMARY KEY AUTOINCREMENT, CargoID INTEGER NOT NULL REFERENCES CargoesTable(ID_cargo), TrailerDefinitionID INTEGER NOT NULL REFERENCES TrailerDefinitionTable(ID_trailerD), CargoType INTEGER NOT NULL);";
+            sql += "CREATE UNIQUE INDEX Idx_CargoTrailerDefinition ON CargoesToTrailerDefinitionTable (CargoID, TrailerDefinitionID);";
 
-            sql += "CREATE TABLE TrailerVariantTable (ID_trailerV INT IDENTITY(1,1) PRIMARY KEY, TrailerVariantName NVARCHAR(64) NOT NULL);";
-            sql += "CREATE UNIQUE INDEX [Idx_Uniq] ON [TrailerVariantTable] ([TrailerVariantName]);";
+            sql += "CREATE TABLE TrailerVariantTable (ID_trailerV INTEGER PRIMARY KEY AUTOINCREMENT, TrailerVariantName TEXT NOT NULL);";
+            sql += "CREATE UNIQUE INDEX Idx_TrailerVariantName ON TrailerVariantTable (TrailerVariantName);";
 
-            sql += "CREATE TABLE TrailerDefinitionToTrailerVariantTable (ID_trailerDtV INT IDENTITY(1,1) PRIMARY KEY, TrailerDefinitionID INT NOT NULL, TrailerVariantID INT NOT NULL);";
-            sql += "ALTER TABLE TrailerDefinitionToTrailerVariantTable ADD FOREIGN KEY(TrailerDefinitionID) REFERENCES TrailerDefinitionTable(ID_trailerD);";
-            sql += "ALTER TABLE TrailerDefinitionToTrailerVariantTable ADD FOREIGN KEY(TrailerVariantID) REFERENCES TrailerVariantTable(ID_trailerV);";
-            sql += "CREATE UNIQUE INDEX [Idx_Uniq] ON [TrailerDefinitionToTrailerVariantTable] ([TrailerDefinitionID],[TrailerVariantID]);";
+            sql += "CREATE TABLE TrailerDefinitionToTrailerVariantTable (ID_trailerDtV INTEGER PRIMARY KEY AUTOINCREMENT, TrailerDefinitionID INTEGER NOT NULL REFERENCES TrailerDefinitionTable(ID_trailerD), TrailerVariantID INTEGER NOT NULL REFERENCES TrailerVariantTable(ID_trailerV));";
+            sql += "CREATE UNIQUE INDEX Idx_DefinitionVariant ON TrailerDefinitionToTrailerVariantTable (TrailerDefinitionID, TrailerVariantID);";
 
-            sql += "CREATE TABLE TrucksTable (ID_truck INT IDENTITY(1,1) PRIMARY KEY, TruckName NVARCHAR(64) NOT NULL, TruckType TINYINT NOT NULL);";
+            sql += "CREATE TABLE TrucksTable (ID_truck INTEGER PRIMARY KEY AUTOINCREMENT, TruckName TEXT NOT NULL, TruckType INTEGER NOT NULL);";
 
-            sql += "CREATE TABLE CompaniesInCitysTable (ID_CmpnToCt INT IDENTITY(1,1) PRIMARY KEY, CityID INT NOT NULL, CompanyID INT NOT NULL);";
-            sql += "ALTER TABLE CompaniesInCitysTable ADD FOREIGN KEY(CityID) REFERENCES CitysTable(ID_city) ON DELETE CASCADE;";
-            sql += "ALTER TABLE CompaniesInCitysTable ADD FOREIGN KEY(CompanyID) REFERENCES CompaniesTable(ID_company) ON DELETE CASCADE;";
+            sql += "CREATE TABLE CompaniesInCitysTable (ID_CmpnToCt INTEGER PRIMARY KEY AUTOINCREMENT, CityID INTEGER NOT NULL REFERENCES CitysTable(ID_city) ON DELETE CASCADE, CompanyID INTEGER NOT NULL REFERENCES CompaniesTable(ID_company) ON DELETE CASCADE);";
 
-            sql += "CREATE TABLE CompaniesCargoTable (ID_CmpnCrg INT IDENTITY(1,1) PRIMARY KEY, CompanyID INT NOT NULL, CargoID INT NOT NULL);";
-            sql += "ALTER TABLE CompaniesCargoTable ADD FOREIGN KEY(CompanyID) REFERENCES CompaniesTable(ID_company) ON DELETE CASCADE;";
-            sql += "ALTER TABLE CompaniesCargoTable ADD FOREIGN KEY(CargoID) REFERENCES CargoesTable(ID_cargo) ON DELETE CASCADE;";
+            sql += "CREATE TABLE CompaniesCargoTable (ID_CmpnCrg INTEGER PRIMARY KEY AUTOINCREMENT, CompanyID INTEGER NOT NULL REFERENCES CompaniesTable(ID_company) ON DELETE CASCADE, CargoID INTEGER NOT NULL REFERENCES CargoesTable(ID_cargo) ON DELETE CASCADE);";
 
-            sql += "CREATE TABLE DistancesTable (ID_Distance INT IDENTITY(1,1) PRIMARY KEY, SourceCityID INT NOT NULL, SourceCompanyID INT NOT NULL, " +
-                "DestinationCityID INT NOT NULL, DestinationCompanyID INT NOT NULL, Distance INT NOT NULL, FerryTime INT NOT NULL, FerryPrice INT NOT NULL);";
-            sql += "ALTER TABLE DistancesTable ADD FOREIGN KEY(SourceCityID) REFERENCES CitysTable(ID_city);";
-            sql += "ALTER TABLE DistancesTable ADD FOREIGN KEY(SourceCompanyID) REFERENCES CompaniesTable(ID_company);";
-            sql += "ALTER TABLE DistancesTable ADD FOREIGN KEY(DestinationCityID) REFERENCES CitysTable(ID_city);";
-            sql += "ALTER TABLE DistancesTable ADD FOREIGN KEY(DestinationCompanyID) REFERENCES CompaniesTable(ID_company);";
-            sql += "CREATE UNIQUE INDEX [Idx_Uniq_path] ON [DistancesTable] ([SourceCityID],[SourceCompanyID],[DestinationCityID],[DestinationCompanyID]);";
+            sql += "CREATE TABLE DistancesTable (ID_Distance INTEGER PRIMARY KEY AUTOINCREMENT, SourceCityID INTEGER NOT NULL, SourceCompanyID INTEGER NOT NULL, " +
+                "DestinationCityID INTEGER NOT NULL, DestinationCompanyID INTEGER NOT NULL, Distance INTEGER NOT NULL, FerryTime INTEGER NOT NULL, FerryPrice INTEGER NOT NULL, " +
+                "FOREIGN KEY(SourceCityID) REFERENCES CitysTable(ID_city), FOREIGN KEY(SourceCompanyID) REFERENCES CompaniesTable(ID_company), " +
+                "FOREIGN KEY(DestinationCityID) REFERENCES CitysTable(ID_city), FOREIGN KEY(DestinationCompanyID) REFERENCES CompaniesTable(ID_company));";
+            sql += "CREATE UNIQUE INDEX Idx_DistancePath ON DistancesTable (SourceCityID, SourceCompanyID, DestinationCityID, DestinationCompanyID);";
 
-            sql += "CREATE TABLE tempBulkDistancesTable (ID_Distance INT IDENTITY(1,1) PRIMARY KEY, SourceCity NVARCHAR(32) NOT NULL, SourceCompany NVARCHAR(32) NOT NULL, " +
-                "DestinationCity NVARCHAR(32) NOT NULL, DestinationCompany NVARCHAR(32) NOT NULL, Distance INT NOT NULL, FerryTime INT NOT NULL, FerryPrice INT NOT NULL);";
+            sql += "CREATE TABLE tempBulkDistancesTable (ID_Distance INTEGER PRIMARY KEY AUTOINCREMENT, SourceCity TEXT NOT NULL, SourceCompany TEXT NOT NULL, " +
+                "DestinationCity TEXT NOT NULL, DestinationCompany TEXT NOT NULL, Distance INTEGER NOT NULL, FerryTime INTEGER NOT NULL, FerryPrice INTEGER NOT NULL);";
 
-            sql += "CREATE TABLE tempDistancesTable (ID_Distance INT IDENTITY(1,1) PRIMARY KEY, SourceCityID INT NOT NULL, SourceCompanyID INT NOT NULL, " +
-                "DestinationCityID INT NOT NULL, DestinationCompanyID INT NOT NULL, Distance INT NOT NULL, FerryTime INT NOT NULL, FerryPrice INT NOT NULL);";
-        
-
+            sql += "CREATE TABLE tempDistancesTable (ID_Distance INTEGER PRIMARY KEY AUTOINCREMENT, SourceCityID INTEGER NOT NULL, SourceCompanyID INTEGER NOT NULL, " +
+                "DestinationCityID INTEGER NOT NULL, DestinationCompanyID INTEGER NOT NULL, Distance INTEGER NOT NULL, FerryTime INTEGER NOT NULL, FerryPrice INTEGER NOT NULL);";
             UpdateDatabase( sql.Split(';') );
         }
 
         //Update DB version
+        //shortcut: legacy SQL CE databases are not migrated, they use a different file extension and are rebuilt, add migrations here when the SQLite schema changes
         private void UpdateDatabaseVersion()
         {
-            string DBVersion = "", commandText = "";
-            string DBVersionNew = "", sql = "";
-
-            //
-            DBVersionNew = "0.2.6.6";
-
-            //Get DB version
-            SqlCeDataReader reader = null;
-
-            if (DBconnection.State == ConnectionState.Closed)
-                DBconnection.Open();
-
-            bool oldDBversion = false;
-
-            try
-            {
-                commandText = "SELECT column_name FROM Information_SCHEMA.columns WHERE table_name = 'DatabaseDetails' AND column_name = 'DBVersion';";
-                reader = new SqlCeCommand(commandText, DBconnection).ExecuteReader();
-
-                while (reader.Read())
-                {
-                    if (reader[0].ToString() == "DBVersion")
-                        oldDBversion = true;
-                }
-            }
-            catch { }
-
-            if (oldDBversion)
-            {
-                try
-                {
-                    commandText = "SELECT DBVersion FROM [DatabaseDetails];";
-                    reader = new SqlCeCommand(commandText, DBconnection).ExecuteReader();
-
-                    while (reader.Read())
-                        DBVersion = reader["DBVersion"].ToString();
-
-                }
-                catch { }
-            }
-            else
-            {
-                try
-                {
-                    commandText = "SELECT V1, V2, V3, V4 FROM [DatabaseDetails];";
-                    reader = new SqlCeCommand(commandText, DBconnection).ExecuteReader();
-
-                    while (reader.Read())
-                        DBVersion = reader["V1"].ToString() + "." + reader["V2"].ToString() + "." + reader["V3"].ToString() + "." + reader["V4"].ToString();
-                }
-                catch { }
-            }
-
-            DBconnection.Close();
-            //
-
-            switch (DBVersion)
-            {
-                case "0.1.6":
-                    {
-                        goto label016;
-                    }
-                case "0.2.0":
-                    {
-                        goto label020;
-                    }
-                case "0.2.6":
-                    {
-                        goto label026;
-                    }
-                case "0.2.6.2":
-                    {
-                        goto label0266;
-                    }
-                case "0.2.6.6":
-                    {
-                        goto labelskip;
-                    }
-                default:
-                    {
-                        return;
-                    }
-            }
-
-            //0.1.6
-            label016:
-
-            sql = "ALTER TABLE [Dependencies] ALTER COLUMN Dependency NVARCHAR(256) NOT NULL;";
-            UpdateDatabase(sql);
-            //
-
-            //0.2.0
-            label020:
-
-            sql = "ALTER TABLE [DatabaseDetails] ALTER COLUMN ProfileName NVARCHAR(128) NOT NULL;";
-            UpdateDatabase(sql);
-
-            sql = "UPDATE [DatabaseDetails] SET ProfileName = '" + Globals.SelectedProfile + "' " + "WHERE ID_DBline = 1;";
-            UpdateDatabase(sql);
-            //
-
-            //0.2.6
-            label026:
-
-            UpdateDatabase("DELETE FROM DatabaseDetails WHERE ID_DBline > 1;");
-            //
-
-            //0.2.6.6
-            label0266:
-
-            sql = "ALTER TABLE DatabaseDetails DROP COLUMN DBVersion;";
-            UpdateDatabase(sql);
-
-            sql = "ALTER TABLE DatabaseDetails ADD V1 numeric(4,0) NULL, V2 numeric(4,0) NULL, V3 numeric(4,0) NULL, V4 numeric(4,0) NULL, ReadableName NVARCHAR(30) NULL;";
-            UpdateDatabase(sql);
-
-            sql = "UPDATE [DatabaseDetails] SET V1 = '0', V2 = '0', V3 = '0', V4 = '0', ReadableName = '" + Utilities.TextUtilities.FromHexToString(Globals.SelectedProfile) + "' WHERE ID_DBline = 1;";
-            UpdateDatabase(sql);
-
-            sql = "ALTER TABLE [DatabaseDetails] ALTER COLUMN [V1] numeric(4,0) NOT NULL;";
-            sql += "ALTER TABLE [DatabaseDetails] ALTER COLUMN [V2] numeric(4,0) NOT NULL;";
-            sql += "ALTER TABLE [DatabaseDetails] ALTER COLUMN [V3] numeric(4,0) NOT NULL;";
-            sql += "ALTER TABLE [DatabaseDetails] ALTER COLUMN [V4] numeric(4,0) NOT NULL;";
-            sql += "ALTER TABLE [DatabaseDetails] ALTER COLUMN [ReadableName] NVARCHAR(30) NOT NULL;";
-
-            UpdateDatabase(sql.Split(';'));
-            //
-
-            //Set new version
-            string[] splitDBver = DBVersionNew.Split(new char[] { '.' });
-
-            sql = "UPDATE [DatabaseDetails] SET V1 = '" + splitDBver[0] + "', V2 = '" + splitDBver[1] + "', V3 = '" + splitDBver[2] + "', V4 = '" + splitDBver[3] + "' WHERE ID_DBline = 1;";
-            UpdateDatabase(sql);
-
-            //END
-            labelskip:;
-
         }
-
         //Help function for DB update
         private void UpdateDatabase(string _sql_string)
         {
@@ -1223,11 +1071,11 @@ namespace TS_SE_Tool
                 DBconnection.Open();
             try
             {
-                SqlCeCommand command = DBconnection.CreateCommand();
+                SqliteCommand command = DBconnection.CreateCommand();
                 command.CommandText = _sql_string;
                 command.ExecuteNonQuery();
             }
-            catch (SqlCeException sqlexception)
+            catch (SqliteException sqlexception)
             {
                 UpdateStatusBarMessage.ShowStatusMessage(SMStatus.Error, "error_sql_exception");
                 MessageBox.Show(sqlexception.Message + "\r\n" + _sql_string, "SQL Exception. Update DB", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -1248,20 +1096,20 @@ namespace TS_SE_Tool
             if (DBconnection.State == ConnectionState.Closed)
                 DBconnection.Open();
 
-            SqlCeCommand cmd;
+            SqliteCommand cmd;
 
             foreach (string sqlline in _sql_strings)
             {
                 if (sqlline != "")
                 {
-                    cmd = new SqlCeCommand(sqlline, DBconnection);
+                    cmd = new SqliteCommand(sqlline, DBconnection);
 
                     try
                     {
                         cmd.ExecuteNonQuery();
                         UpdateStatusBarMessage.ShowStatusMessage(SMStatus.Info, "message_database_created");
                     }
-                    catch (SqlCeException sqlexception)
+                    catch (SqliteException sqlexception)
                     {
                         UpdateStatusBarMessage.ShowStatusMessage(SMStatus.Error, "error_sql_exception");
                         MessageBox.Show(sqlexception.Message, "SQL Exception. Create DB", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -1294,7 +1142,7 @@ namespace TS_SE_Tool
                     "INNER JOIN CompaniesTable AS SourceCompany ON DistancesTable.SourceCompanyID = SourceCompany.ID_company " +
                     "INNER JOIN CitysTable AS SourceCity ON DistancesTable.SourceCityID = SourceCity.ID_city;";
 
-                SqlCeDataReader reader = new SqlCeCommand(commandText, DBconnection).ExecuteReader();
+                SqliteDataReader reader = new SqliteCommand(commandText, DBconnection).ExecuteReader();
 
                 while (reader.Read())
                 {
@@ -1304,7 +1152,7 @@ namespace TS_SE_Tool
 
                 DBconnection.Close();
             }
-            catch (SqlCeException sqlexception)
+            catch (SqliteException sqlexception)
             {
                 UpdateStatusBarMessage.ShowStatusMessage(SMStatus.Error, "error_sql_exception");
                 MessageBox.Show(sqlexception.Message, "SQL Exception. Load all Distances", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -1324,10 +1172,32 @@ namespace TS_SE_Tool
         //Upload data to DB
         private void AddDistances_DataTableToDB_Bulk(DataTable reader)//(bool keepNulls, DataTable reader)
         {
-            using (SqlCeBulkCopy bc = new SqlCeBulkCopy(DBconnection))
+            if (DBconnection.State == ConnectionState.Closed)
+                DBconnection.Open();
+
+            using (SqliteTransaction transaction = DBconnection.BeginTransaction())
+            using (SqliteCommand insertCommand = DBconnection.CreateCommand())
             {
-                bc.DestinationTableName = "tempBulkDistancesTable";
-                bc.WriteToServer(reader);
+                insertCommand.Transaction = transaction;
+                insertCommand.CommandText = "INSERT INTO tempBulkDistancesTable (SourceCity, SourceCompany, DestinationCity, DestinationCompany, Distance, FerryTime, FerryPrice) " +
+                    "VALUES (@SourceCity, @SourceCompany, @DestinationCity, @DestinationCompany, @Distance, @FerryTime, @FerryPrice)";
+
+                foreach (string column in new[] { "@SourceCity", "@SourceCompany", "@DestinationCity", "@DestinationCompany", "@Distance", "@FerryTime", "@FerryPrice" })
+                    insertCommand.Parameters.AddWithValue(column, 0);
+
+                foreach (DataRow row in reader.Rows)
+                {
+                    insertCommand.Parameters["@SourceCity"].Value = row["SourceCity"];
+                    insertCommand.Parameters["@SourceCompany"].Value = row["SourceCompany"];
+                    insertCommand.Parameters["@DestinationCity"].Value = row["DestinationCity"];
+                    insertCommand.Parameters["@DestinationCompany"].Value = row["DestinationCompany"];
+                    insertCommand.Parameters["@Distance"].Value = row["Distance"];
+                    insertCommand.Parameters["@FerryTime"].Value = row["FerryTime"];
+                    insertCommand.Parameters["@FerryPrice"].Value = row["FerryPrice"];
+                    insertCommand.ExecuteNonQuery();
+                }
+
+                transaction.Commit();
             }
             DBconnection.Close();
             reader.Clear();
@@ -1342,7 +1212,7 @@ namespace TS_SE_Tool
 
             string commandText = "SELECT * FROM tempDistancesTable";
             DBconnection.Open();
-            SqlCeDataReader sqlreader = new SqlCeCommand(commandText, DBconnection).ExecuteReader();
+            SqliteDataReader sqlreader = new SqliteCommand(commandText, DBconnection).ExecuteReader();
 
             int rowsupdate = 0;
 
@@ -1360,13 +1230,13 @@ namespace TS_SE_Tool
 
                 try
                 {
-                    SqlCeCommand command = DBconnection.CreateCommand();
+                    SqliteCommand command = DBconnection.CreateCommand();
                     command.CommandText = updatecommandText;
                     rowsupdated = command.ExecuteNonQuery();
                 }
-                catch (SqlCeException sqlexception)
+                catch (SqliteException sqlexception)
                 {
-                    MessageBox.Show(sqlexception.Message + " | " + sqlexception.ErrorCode, "SQL Exception.", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show(sqlexception.Message + " | " + sqlexception.SqliteErrorCode, "SQL Exception.", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
 
                 if (rowsupdated == 0)
@@ -1381,7 +1251,7 @@ namespace TS_SE_Tool
                         sqlreader["FerryTime"].ToString() + "', '" +
                         sqlreader["FerryPrice"].ToString() + "');";
 
-                    SqlCeCommand command = DBconnection.CreateCommand();
+                    SqliteCommand command = DBconnection.CreateCommand();
                     command.CommandText = updatecommandText;
                     command.ExecuteNonQuery();
                 }
@@ -1397,8 +1267,7 @@ namespace TS_SE_Tool
 
             DistancesTable.Clear();
 
-            SqlCeEngine DBengine = new SqlCeEngine(DBconnection.ConnectionString);
-            DBengine.Shrink();
+            UpdateDatabase("VACUUM");
         }
         //Upload to DB
         private void InsertDataIntoDatabase(string _targetTable)
@@ -1498,7 +1367,7 @@ namespace TS_SE_Tool
                         int rowsupdated = -1;
                         string SQLCommandCMD = "",  updatecommandText = "";
                         bool first = true;
-                        SqlCeCommand command = DBconnection.CreateCommand();
+                        SqliteCommand command = DBconnection.CreateCommand();
 
                         /// DEFENITION
                         SQLCommandCMD = "INSERT INTO [TrailerDefinitionTable] (TrailerDefinitionName) ";
@@ -1551,9 +1420,9 @@ namespace TS_SE_Tool
                                 command.Connection.Open();
                                 rowsupdated = command.ExecuteNonQuery();
                             }
-                            catch (SqlCeException sqlexception)
+                            catch (SqliteException sqlexception)
                             {
-                                MessageBox.Show(sqlexception.Message + " | " + sqlexception.ErrorCode, "SQL Exception. Trailer Def U", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                MessageBox.Show(sqlexception.Message + " | " + sqlexception.SqliteErrorCode, "SQL Exception. Trailer Def U", MessageBoxButtons.OK, MessageBoxIcon.Error);
                             }
                             finally
                             {
@@ -1570,9 +1439,9 @@ namespace TS_SE_Tool
                                     command.Connection.Open();
                                     command.ExecuteNonQuery();
                                 }
-                                catch (SqlCeException sqlexception) //when (sqlexception.ErrorCode == )
+                                catch (SqliteException sqlexception) //when (sqlexception.SqliteErrorCode == )
                                 {
-                                    MessageBox.Show(sqlexception.Message + " | " + sqlexception.ErrorCode, "SQL Exception. Trailer Def I", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                    MessageBox.Show(sqlexception.Message + " | " + sqlexception.SqliteErrorCode, "SQL Exception. Trailer Def I", MessageBoxButtons.OK, MessageBoxIcon.Error);
                                 }
                                 finally
                                 {
@@ -1584,7 +1453,7 @@ namespace TS_SE_Tool
                             command.CommandText = SQLCommandCMD;
 
                             command.Connection.Open();
-                            SqlCeDataReader readerDef = command.ExecuteReader();
+                            SqliteDataReader readerDef = command.ExecuteReader();
 
                             int DefenitonID = -1;
 
@@ -1608,9 +1477,9 @@ namespace TS_SE_Tool
                                     command.Connection.Open();
                                     rowsupdated = command.ExecuteNonQuery();
                                 }
-                                catch (SqlCeException sqlexception)
+                                catch (SqliteException sqlexception)
                                 {
-                                    MessageBox.Show(sqlexception.Message + " | " + sqlexception.ErrorCode, "SQL Exception. Trailer Var", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                    MessageBox.Show(sqlexception.Message + " | " + sqlexception.SqliteErrorCode, "SQL Exception. Trailer Var", MessageBoxButtons.OK, MessageBoxIcon.Error);
                                 }
                                 finally
                                 {
@@ -1628,9 +1497,9 @@ namespace TS_SE_Tool
                                         command.Connection.Open();
                                         command.ExecuteNonQuery();
                                     }
-                                    catch (SqlCeException sqlexception) //when (sqlexception.ErrorCode == 2601)
+                                    catch (SqliteException sqlexception) //when (sqlexception.SqliteErrorCode == 2601)
                                     {
-                                        MessageBox.Show(sqlexception.Message + " | " + sqlexception.ErrorCode, "SQL Exception. Trailer Var", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                        MessageBox.Show(sqlexception.Message + " | " + sqlexception.SqliteErrorCode, "SQL Exception. Trailer Var", MessageBoxButtons.OK, MessageBoxIcon.Error);
                                     }
                                     finally
                                     {
@@ -1644,7 +1513,7 @@ namespace TS_SE_Tool
                                 command.CommandText = SQLCommandCMD;
 
                                 command.Connection.Open();
-                                SqlCeDataReader readerVar = command.ExecuteReader();
+                                SqliteDataReader readerVar = command.ExecuteReader();
 
 
                                 while (readerVar.Read())
@@ -1664,9 +1533,9 @@ namespace TS_SE_Tool
                                         command.Connection.Open();
                                         command.ExecuteNonQuery();
                                     }
-                                    catch (SqlCeException sqlexception)
+                                    catch (SqliteException sqlexception)
                                     {
-                                        MessageBox.Show(sqlexception.Message + " | " + sqlexception.ErrorCode, "SQL Exception.", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                        MessageBox.Show(sqlexception.Message + " | " + sqlexception.SqliteErrorCode, "SQL Exception.", MessageBoxButtons.OK, MessageBoxIcon.Error);
                                     }
                                     finally
                                     {
@@ -1692,9 +1561,9 @@ namespace TS_SE_Tool
                                     command.Connection.Open();
                                     rowsupdated = command.ExecuteNonQuery();
                                 }
-                                catch (SqlCeException sqlexception)
+                                catch (SqliteException sqlexception)
                                 {
-                                    MessageBox.Show(sqlexception.Message + " | " + sqlexception.ErrorCode, "SQL Exception. Cargo U", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                    MessageBox.Show(sqlexception.Message + " | " + sqlexception.SqliteErrorCode, "SQL Exception. Cargo U", MessageBoxButtons.OK, MessageBoxIcon.Error);
                                 }
                                 finally
                                 {
@@ -1712,9 +1581,9 @@ namespace TS_SE_Tool
                                         command.Connection.Open();
                                         command.ExecuteNonQuery();
                                     }
-                                    catch (SqlCeException sqlexception)
+                                    catch (SqliteException sqlexception)
                                     {
-                                        MessageBox.Show(sqlexception.Message + " | " + sqlexception.ErrorCode, "SQL Exception. Cargo I", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                        MessageBox.Show(sqlexception.Message + " | " + sqlexception.SqliteErrorCode, "SQL Exception. Cargo I", MessageBoxButtons.OK, MessageBoxIcon.Error);
                                     }
                                     finally
                                     {
@@ -1726,7 +1595,7 @@ namespace TS_SE_Tool
                                 command.CommandText = SQLCommandCMD;
 
                                 command.Connection.Open();
-                                SqlCeDataReader readerCargo = command.ExecuteReader();
+                                SqliteDataReader readerCargo = command.ExecuteReader();
 
                                 int CargoID = -1;
 
@@ -1742,7 +1611,7 @@ namespace TS_SE_Tool
                                     command.CommandText = SQLCommandCMD;
 
                                     command.Connection.Open();
-                                    SqlCeDataReader readerDef = command.ExecuteReader();
+                                    SqliteDataReader readerDef = command.ExecuteReader();
 
                                     int DefenitonID = -1;
 
@@ -1763,9 +1632,9 @@ namespace TS_SE_Tool
                                             command.Connection.Open();
                                             command.ExecuteNonQuery();
                                         }
-                                        catch (SqlCeException sqlexception)
+                                        catch (SqliteException sqlexception)
                                         {
-                                            MessageBox.Show(sqlexception.Message + " | " + sqlexception.ErrorCode + "/r/n" + updatecommandText, "SQL Exception. CtD", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                            MessageBox.Show(sqlexception.Message + " | " + sqlexception.SqliteErrorCode + "/r/n" + updatecommandText, "SQL Exception. CtD", MessageBoxButtons.OK, MessageBoxIcon.Error);
                                         }
                                         finally
                                         {
@@ -1867,7 +1736,7 @@ namespace TS_SE_Tool
         //Load from DB
         private void GetDataFromDatabase(string _targetTable)
         {
-            SqlCeDataReader reader = null;
+            SqliteDataReader reader = null;
 
             try
             {
@@ -1883,7 +1752,7 @@ namespace TS_SE_Tool
                             DBDependencies.Clear();
 
                             string commandText = "SELECT Dependency FROM [Dependencies];";
-                            reader = new SqlCeCommand(commandText, DBconnection).ExecuteReader();
+                            reader = new SqliteCommand(commandText, DBconnection).ExecuteReader();
 
                             while (reader.Read())
                             {
@@ -1901,7 +1770,7 @@ namespace TS_SE_Tool
                             
                             string commandText = "SELECT ID_cargo, CargoName FROM [CargoesTable];";
                             //DBconnection.Open();
-                            reader = new SqlCeCommand(commandText, DBconnection).ExecuteReader();
+                            reader = new SqliteCommand(commandText, DBconnection).ExecuteReader();
 
                             List<TrailerDefinition> tempDefVars = new List<TrailerDefinition>();
 
@@ -1911,14 +1780,14 @@ namespace TS_SE_Tool
 
                                 try
                                 {
-                                    SqlCeDataReader reader2 = new SqlCeCommand(commandText, DBconnection).ExecuteReader();
+                                    SqliteDataReader reader2 = new SqliteCommand(commandText, DBconnection).ExecuteReader();
 
                                     Dictionary<string, int> tempVar = new Dictionary<string, int>();
 
                                     while (reader2.Read())
                                     {
                                         commandText = "SELECT TrailerDefinitionName FROM [TrailerDefinitionTable] WHERE ID_trailerD = '" + reader2["TrailerDefinitionID"].ToString() + "';";
-                                        SqlCeDataReader reader3 = new SqlCeCommand(commandText, DBconnection).ExecuteReader();
+                                        SqliteDataReader reader3 = new SqliteCommand(commandText, DBconnection).ExecuteReader();
 
                                         tempDefVars.Add(new TrailerDefinition(reader3["TrailerDefinitionName"].ToString(), int.Parse(reader2["CargoType"].ToString()), "1"));//reader2["CargoUnitsCount"].ToString()));
                                     }
@@ -1940,7 +1809,7 @@ namespace TS_SE_Tool
 
                             string commandText = "SELECT CityName FROM [CitysTable];";
 
-                            reader = new SqlCeCommand(commandText, DBconnection).ExecuteReader();
+                            reader = new SqliteCommand(commandText, DBconnection).ExecuteReader();
 
                             while (reader.Read())
                             {
@@ -1958,7 +1827,7 @@ namespace TS_SE_Tool
 
                             string commandText = "SELECT CompanyName FROM [CompaniesTable];";
 
-                            reader = new SqlCeCommand(commandText, DBconnection).ExecuteReader();
+                            reader = new SqliteCommand(commandText, DBconnection).ExecuteReader();
 
                             while (reader.Read())
                             {
@@ -1975,7 +1844,7 @@ namespace TS_SE_Tool
 
                             string commandText = "SELECT TruckName, TruckType FROM [TrucksTable];";
 
-                            reader = new SqlCeCommand(commandText, DBconnection).ExecuteReader();
+                            reader = new SqliteCommand(commandText, DBconnection).ExecuteReader();
 
                             while (reader.Read())
                             {
@@ -2008,13 +1877,10 @@ namespace TS_SE_Tool
 
         private void ExtDataCreateDatabase(string _dbname)
         {
-            string connectionString;
-
             string fileName = _dbname;
 
             int index = _dbname.LastIndexOf("\\");
             string first = _dbname.Substring(0, index);
-            string second = _dbname.Substring(index + 1);
 
             if (!Directory.Exists(first))
             {
@@ -2026,62 +1892,50 @@ namespace TS_SE_Tool
                 File.Delete(fileName);
             }
 
-            connectionString = string.Format("DataSource ='{0}';", fileName);
-
-            SqlCeEngine Engine = new SqlCeEngine(connectionString);
-            Engine.CreateDatabase();
-
             ExtDataCreateDatabaseStructure(fileName);
         }
 
         private void ExtDataCreateDatabaseStructure(string _fileName)
         {
-            SqlCeConnection tDBconnection;
-            tDBconnection = new SqlCeConnection("Data Source = " + _fileName + ";");
+            SqliteConnection tDBconnection;
+            tDBconnection = NewDBConnection(_fileName);
 
             if (tDBconnection.State == ConnectionState.Closed)
             {
                 tDBconnection.Open();
             }
             
-            SqlCeCommand cmd;
+            SqliteCommand cmd;
 
             string sql = "";
 
-            sql += "CREATE TABLE BodyTypesTable (ID_bodytype INT IDENTITY(1,1) PRIMARY KEY, BodyTypeName NVARCHAR(32) NOT NULL);";
+            sql += "CREATE TABLE BodyTypesTable (ID_bodytype INTEGER PRIMARY KEY AUTOINCREMENT, BodyTypeName TEXT NOT NULL);";
 
-            sql += "CREATE TABLE CargoesTable (ID_cargo INT IDENTITY(1,1) PRIMARY KEY, CargoName NVARCHAR(32) NOT NULL, ADRclass INT NOT NULL, Fragility DECIMAL(4,3) NOT NULL, Mass DECIMAL(10,3) NOT NULL, UnitRewardpPerKM DECIMAL(12,5) NOT NULL, Valuable BIT NOT NULL, Overweight BIT NOT NULL);";
+            sql += "CREATE TABLE CargoesTable (ID_cargo INTEGER PRIMARY KEY AUTOINCREMENT, CargoName TEXT NOT NULL, ADRclass INTEGER NOT NULL, Fragility REAL NOT NULL, Mass REAL NOT NULL, UnitRewardpPerKM REAL NOT NULL, Valuable INTEGER NOT NULL, Overweight INTEGER NOT NULL);";
 
-            sql += "CREATE TABLE BodyTypesToCargoTable (ID_BodyToCrg INT IDENTITY(1,1) PRIMARY KEY, CargoID INT NOT NULL, BodyTypeID INT NOT NULL);";
-            sql += "ALTER TABLE BodyTypesToCargoTable ADD FOREIGN KEY(CargoID) REFERENCES CargoesTable(ID_cargo);";
-            sql += "ALTER TABLE BodyTypesToCargoTable ADD FOREIGN KEY(BodyTypeID) REFERENCES BodyTypesTable(ID_bodytype) ON DELETE CASCADE;";
+            sql += "CREATE TABLE BodyTypesToCargoTable (ID_BodyToCrg INTEGER PRIMARY KEY AUTOINCREMENT, CargoID INTEGER NOT NULL REFERENCES CargoesTable(ID_cargo), BodyTypeID INTEGER NOT NULL REFERENCES BodyTypesTable(ID_bodytype) ON DELETE CASCADE);";
 
-            sql += "CREATE TABLE CompaniesTable (ID_company INT IDENTITY(1,1) PRIMARY KEY, CompanyName NVARCHAR(32) NOT NULL);";
+            sql += "CREATE TABLE CompaniesTable (ID_company INTEGER PRIMARY KEY AUTOINCREMENT, CompanyName TEXT NOT NULL);";
 
-            sql += "CREATE TABLE AllCargoesTable (ID_cargo INT IDENTITY(1,1) PRIMARY KEY, CargoName NVARCHAR(32) NOT NULL);";
+            sql += "CREATE TABLE AllCargoesTable (ID_cargo INTEGER PRIMARY KEY AUTOINCREMENT, CargoName TEXT NOT NULL);";
 
-            sql += "CREATE TABLE CompaniesCargoesInTable (ID_CargoIn INT IDENTITY(1,1) PRIMARY KEY, CompanyID INT NOT NULL, CargoID INT NOT NULL);";
-            sql += "ALTER TABLE CompaniesCargoesInTable ADD FOREIGN KEY(CompanyID) REFERENCES CompaniesTable(ID_company) ON DELETE CASCADE;";
-            sql += "ALTER TABLE CompaniesCargoesInTable ADD FOREIGN KEY(CargoID) REFERENCES AllCargoesTable(ID_cargo) ON DELETE CASCADE;";
+            sql += "CREATE TABLE CompaniesCargoesInTable (ID_CargoIn INTEGER PRIMARY KEY AUTOINCREMENT, CompanyID INTEGER NOT NULL REFERENCES CompaniesTable(ID_company) ON DELETE CASCADE, CargoID INTEGER NOT NULL REFERENCES AllCargoesTable(ID_cargo) ON DELETE CASCADE);";
 
-            sql += "CREATE TABLE CompaniesCargoesOutTable (ID_CargoOut INT IDENTITY(1,1) PRIMARY KEY, CompanyID INT NOT NULL, CargoID INT NOT NULL);";
-            sql += "ALTER TABLE CompaniesCargoesOutTable ADD FOREIGN KEY(CompanyID) REFERENCES CompaniesTable(ID_company) ON DELETE CASCADE;";
-            sql += "ALTER TABLE CompaniesCargoesOutTable ADD FOREIGN KEY(CargoID) REFERENCES AllCargoesTable(ID_cargo) ON DELETE CASCADE;";
-
+            sql += "CREATE TABLE CompaniesCargoesOutTable (ID_CargoOut INTEGER PRIMARY KEY AUTOINCREMENT, CompanyID INTEGER NOT NULL REFERENCES CompaniesTable(ID_company) ON DELETE CASCADE, CargoID INTEGER NOT NULL REFERENCES AllCargoesTable(ID_cargo) ON DELETE CASCADE);";
             string[] linesArray = sql.Split(';');
 
             foreach (string sqlline in linesArray)
             {
                 if (sqlline != "")
                 {
-                    cmd = new SqlCeCommand(sqlline, tDBconnection);
+                    cmd = new SqliteCommand(sqlline, tDBconnection);
 
                     try
                     {
                         cmd.ExecuteNonQuery();
                         UpdateStatusBarMessage.ShowStatusMessage(SMStatus.Info, "message_database_created");
                     }
-                    catch (SqlCeException sqlexception)
+                    catch (SqliteException sqlexception)
                     {
                         UpdateStatusBarMessage.ShowStatusMessage(SMStatus.Error, "error_sql_exception");
                         MessageBox.Show(sqlexception.Message, "SQL Exception. Ext Data", MessageBoxButtons.OK, MessageBoxIcon.Error);
@@ -2105,16 +1959,16 @@ namespace TS_SE_Tool
                     {
                         List<ExtCargo> extCargolist = _data as List<ExtCargo>;
 
-                        SqlCeConnection tDBconnection;
-                        string _fileName = _dbname;//Directory.GetCurrentDirectory() + @"\gameref\ETS\cache\" + _dbname + ".sdf";
-                        tDBconnection = new SqlCeConnection("Data Source = " + _fileName + ";");
+                        SqliteConnection tDBconnection;
+                        string _fileName = _dbname;//Directory.GetCurrentDirectory() + @"\gameref\ETS\cache\" + _dbname + ".db";
+                        tDBconnection = NewDBConnection(_fileName);
 
                         if (tDBconnection.State == ConnectionState.Closed)
                         {
                             tDBconnection.Open();
                         }
 
-                        SqlCeCommand command = tDBconnection.CreateCommand();
+                        SqliteCommand command = tDBconnection.CreateCommand();
                         string updatecommandText = "";
 
                         List<string> tempBodyTypes = new List<string>();
@@ -2132,15 +1986,15 @@ namespace TS_SE_Tool
                                                 "VALUES('" +
                                                 tempBody + "');";
 
-                            //SqlCeCommand command = DBconnection.CreateCommand();
+                            //SqliteCommand command = DBconnection.CreateCommand();
                             try
                             {
                                 command.CommandText = updatecommandText;
                                 command.ExecuteNonQuery();
                             }
-                            catch (SqlCeException sqlexception)
+                            catch (SqliteException sqlexception)
                             {
-                                MessageBox.Show(sqlexception.Message + " | " + sqlexception.ErrorCode, "SQL Exception.", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                MessageBox.Show(sqlexception.Message + " | " + sqlexception.SqliteErrorCode, "SQL Exception.", MessageBoxButtons.OK, MessageBoxIcon.Error);
                             }
                         }
 
@@ -2165,16 +2019,16 @@ namespace TS_SE_Tool
                                                 valuable + ", " +
                                                 overweight + ");";
 
-                            //SqlCeCommand command = DBconnection.CreateCommand();
+                            //SqliteCommand command = DBconnection.CreateCommand();
                             try
                             {
                                 command.CommandText = updatecommandText;
                                 //command.Connection.Open();
                                 command.ExecuteNonQuery();
                             }
-                            catch (SqlCeException sqlexception)
+                            catch (SqliteException sqlexception)
                             {
-                                MessageBox.Show(sqlexception.Message + " | " + sqlexception.ErrorCode, "SQL Exception.", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                MessageBox.Show(sqlexception.Message + " | " + sqlexception.SqliteErrorCode, "SQL Exception.", MessageBoxButtons.OK, MessageBoxIcon.Error);
                             }
 
                             foreach (string body_types in tempcargo.BodyTypes)
@@ -2183,7 +2037,7 @@ namespace TS_SE_Tool
                                 command.CommandText = updatecommandText;
 
                                 //command.Connection.Open();
-                                SqlCeDataReader readerDef = command.ExecuteReader();
+                                SqliteDataReader readerDef = command.ExecuteReader();
 
                                 int BodyTypeID = -1;
 
@@ -2204,9 +2058,9 @@ namespace TS_SE_Tool
                                     //command.Connection.Open();
                                     command.ExecuteNonQuery();
                                 }
-                                catch (SqlCeException sqlexception)
+                                catch (SqliteException sqlexception)
                                 {
-                                    MessageBox.Show(sqlexception.Message + " | " + sqlexception.ErrorCode, "SQL Exception.", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                    MessageBox.Show(sqlexception.Message + " | " + sqlexception.SqliteErrorCode, "SQL Exception.", MessageBoxButtons.OK, MessageBoxIcon.Error);
                                 }
                             }
 
@@ -2222,16 +2076,16 @@ namespace TS_SE_Tool
                     {
                         List<ExtCompany> extCompanylist = _data as List<ExtCompany>;
 
-                        SqlCeConnection tDBconnection;
-                        string _fileName = _dbname;//Directory.GetCurrentDirectory() + @"\gameref\ETS\cache\" + _dbname + ".sdf";
-                        tDBconnection = new SqlCeConnection("Data Source = " + _fileName + ";");
+                        SqliteConnection tDBconnection;
+                        string _fileName = _dbname;//Directory.GetCurrentDirectory() + @"\gameref\ETS\cache\" + _dbname + ".db";
+                        tDBconnection = NewDBConnection(_fileName);
 
                         if (tDBconnection.State == ConnectionState.Closed)
                         {
                             tDBconnection.Open();
                         }
 
-                        SqlCeCommand command = tDBconnection.CreateCommand();
+                        SqliteCommand command = tDBconnection.CreateCommand();
                         string updatecommandText = "";
 
                         List<string> tempCompanies = new List<string>();
@@ -2248,7 +2102,7 @@ namespace TS_SE_Tool
                         //updatecommandText = "INSERT INTO [AllCargoesTable] (CargoName) ";
                         updatecommandText = "INSERT INTO [AllCargoesTable] (CargoName) VALUES(@inputText)";
                         command.CommandText = updatecommandText;
-                        command.Parameters.Add("@inputText", SqlDbType.NVarChar);
+                        command.Parameters.AddWithValue("@inputText", "");
 
                         foreach (string tempCompany in tempCompanies)
                         {
@@ -2260,9 +2114,9 @@ namespace TS_SE_Tool
                                 //command.CommandText = updatecommandText;
                                 //command.ExecuteNonQuery();
                             }
-                            catch (SqlCeException sqlexception)
+                            catch (SqliteException sqlexception)
                             {
-                                MessageBox.Show(sqlexception.Message + " | " + sqlexception.ErrorCode, "SQL Exception.", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                MessageBox.Show(sqlexception.Message + " | " + sqlexception.SqliteErrorCode, "SQL Exception.", MessageBoxButtons.OK, MessageBoxIcon.Error);
                             }
                         }
 
@@ -2272,22 +2126,22 @@ namespace TS_SE_Tool
                                                 "VALUES('" +
                                                 tempCompany.CompanyName + "');";
 
-                            //SqlCeCommand command = DBconnection.CreateCommand();
+                            //SqliteCommand command = DBconnection.CreateCommand();
                             try
                             {
                                 command.CommandText = updatecommandText;
                                 command.ExecuteNonQuery();
                             }
-                            catch (SqlCeException sqlexception)
+                            catch (SqliteException sqlexception)
                             {
-                                MessageBox.Show(sqlexception.Message + " | " + sqlexception.ErrorCode, "SQL Exception.", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                MessageBox.Show(sqlexception.Message + " | " + sqlexception.SqliteErrorCode, "SQL Exception.", MessageBoxButtons.OK, MessageBoxIcon.Error);
                             }
 
                             updatecommandText = "SELECT ID_company FROM [CompaniesTable] WHERE CompanyName = '" + tempCompany.CompanyName + "' ";
                             command.CommandText = updatecommandText;
 
                             //command.Connection.Open();
-                            SqlCeDataReader readerDef = command.ExecuteReader();
+                            SqliteDataReader readerDef = command.ExecuteReader();
 
                             int CompanyID = -1;
 
@@ -2305,7 +2159,7 @@ namespace TS_SE_Tool
                                 int CargoID = -1;
                                 try
                                 {
-                                    SqlCeDataReader readerCargo = command.ExecuteReader();
+                                    SqliteDataReader readerCargo = command.ExecuteReader();
 
                                     while (readerCargo.Read())
                                     {
@@ -2323,16 +2177,16 @@ namespace TS_SE_Tool
                                             //command.Connection.Open();
                                             command.ExecuteNonQuery();
                                         }
-                                        catch (SqlCeException sqlexception)
+                                        catch (SqliteException sqlexception)
                                         {
-                                            MessageBox.Show(sqlexception.Message + " | " + sqlexception.ErrorCode, "SQL Exception.", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                            MessageBox.Show(sqlexception.Message + " | " + sqlexception.SqliteErrorCode, "SQL Exception.", MessageBoxButtons.OK, MessageBoxIcon.Error);
                                         }
                                     }
 
                                 }
-                                catch (SqlCeException sqlexception)
+                                catch (SqliteException sqlexception)
                                 {
-                                    MessageBox.Show(sqlexception.Message + " | " + sqlexception.ErrorCode, "SQL Exception.", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                    MessageBox.Show(sqlexception.Message + " | " + sqlexception.SqliteErrorCode, "SQL Exception.", MessageBoxButtons.OK, MessageBoxIcon.Error);
                                 }
 
 
@@ -2347,7 +2201,7 @@ namespace TS_SE_Tool
                                 int CargoID = -1;
                                 try
                                 {
-                                    SqlCeDataReader readerCargo = command.ExecuteReader();
+                                    SqliteDataReader readerCargo = command.ExecuteReader();
 
                                     while (readerCargo.Read())
                                     {
@@ -2365,16 +2219,16 @@ namespace TS_SE_Tool
                                             //command.Connection.Open();
                                             command.ExecuteNonQuery();
                                         }
-                                        catch (SqlCeException sqlexception)
+                                        catch (SqliteException sqlexception)
                                         {
-                                            MessageBox.Show(sqlexception.Message + " | " + sqlexception.ErrorCode, "SQL Exception.", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                            MessageBox.Show(sqlexception.Message + " | " + sqlexception.SqliteErrorCode, "SQL Exception.", MessageBoxButtons.OK, MessageBoxIcon.Error);
                                         }
                                     }
 
                                 }
-                                catch (SqlCeException sqlexception)
+                                catch (SqliteException sqlexception)
                                 {
-                                    MessageBox.Show(sqlexception.Message + " | " + sqlexception.ErrorCode, "SQL Exception.", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                                    MessageBox.Show(sqlexception.Message + " | " + sqlexception.SqliteErrorCode, "SQL Exception.", MessageBoxButtons.OK, MessageBoxIcon.Error);
                                 }
 
 
@@ -2391,17 +2245,17 @@ namespace TS_SE_Tool
 
         private void LoadCachedExternalCargoData(string _dbname)
         {
-            SqlCeDataReader reader = null, reader2 = null;
+            SqliteDataReader reader = null, reader2 = null;
 
             try
             {
-                SqlCeConnection tDBconnection;
-                string _fileName = Directory.GetCurrentDirectory() + @"\gameref\cache\" + GameType + "\\" + _dbname + ".sdf";
+                SqliteConnection tDBconnection;
+                string _fileName = Directory.GetCurrentDirectory() + @"\gameref\cache\" + GameType + "\\" + _dbname + ".db";
 
                 if (!File.Exists(_fileName))
                     return;
 
-                tDBconnection = new SqlCeConnection("Data Source = " + _fileName + ";");
+                tDBconnection = NewDBConnection(_fileName);
 
                 if (tDBconnection.State == ConnectionState.Closed)
                 {
@@ -2410,7 +2264,7 @@ namespace TS_SE_Tool
 
                 string commandText = "SELECT ID_cargo, CargoName, ADRclass, Fragility, Mass, UnitRewardpPerKM, Valuable, Overweight FROM [CargoesTable]";
 
-                reader = new SqlCeCommand(commandText, tDBconnection).ExecuteReader();
+                reader = new SqliteCommand(commandText, tDBconnection).ExecuteReader();
 
                 while (reader.Read())
                 {
@@ -2436,7 +2290,7 @@ namespace TS_SE_Tool
 
                     commandText = "SELECT BodyTypesTable.BodyTypeName FROM [BodyTypesToCargoTable] INNER JOIN [BodyTypesTable] ON BodyTypesTable.ID_bodytype = BodyTypesToCargoTable.BodyTypeID WHERE BodyTypesToCargoTable.CargoID = '" + reader["ID_cargo"].ToString() + "';";
 
-                    reader2 = new SqlCeCommand(commandText, tDBconnection).ExecuteReader();
+                    reader2 = new SqliteCommand(commandText, tDBconnection).ExecuteReader();
 
                     while (reader2.Read())
                     {
@@ -2448,7 +2302,7 @@ namespace TS_SE_Tool
 
                 commandText = "SELECT ID_company, CompanyName FROM [CompaniesTable]";
 
-                reader = new SqlCeCommand(commandText, tDBconnection).ExecuteReader();
+                reader = new SqliteCommand(commandText, tDBconnection).ExecuteReader();
 
                 while (reader.Read())
                 {
@@ -2460,7 +2314,7 @@ namespace TS_SE_Tool
 
                         commandText = "SELECT AllCargoesTable.CargoName FROM [CompaniesCargoesOutTable] INNER JOIN [AllCargoesTable] ON AllCargoesTable.ID_cargo = CompaniesCargoesOutTable.CargoID WHERE CompaniesCargoesOutTable.CompanyID = '" + reader["ID_company"].ToString() + "';";
 
-                        reader2 = new SqlCeCommand(commandText, tDBconnection).ExecuteReader();
+                        reader2 = new SqliteCommand(commandText, tDBconnection).ExecuteReader();
 
                         while (reader2.Read())
                         {
@@ -2473,7 +2327,7 @@ namespace TS_SE_Tool
                     {
                         commandText = "SELECT AllCargoesTable.CargoName FROM [CompaniesCargoesOutTable] INNER JOIN [AllCargoesTable] ON AllCargoesTable.ID_cargo = CompaniesCargoesOutTable.CargoID WHERE CompaniesCargoesOutTable.CompanyID = '" + reader["ID_company"].ToString() + "';";
 
-                        reader2 = new SqlCeCommand(commandText, tDBconnection).ExecuteReader();
+                        reader2 = new SqliteCommand(commandText, tDBconnection).ExecuteReader();
 
                         while (reader2.Read())
                         {

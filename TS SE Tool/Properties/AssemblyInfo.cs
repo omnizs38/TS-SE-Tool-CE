@@ -1,4 +1,4 @@
-﻿/*
+/*
    Copyright 2016-2020 LIPtoH <liptoh.codebase@gmail.com>
 
    Licensed under the Apache License, Version 2.0 (the "License");
@@ -23,9 +23,9 @@ using System.Runtime.InteropServices;
 [assembly: AssemblyTitle("TS SE Tool")]
 [assembly: AssemblyDescription("Small tool for editing save files of Euro Truck Simulator 2 and American Truck Simulator")]
 [assembly: AssemblyConfiguration("")]
-[assembly: AssemblyCompany("")]
+[assembly: AssemblyCompany("omnizs38")]
 [assembly: AssemblyProduct("TS SE Tool")]
-[assembly: AssemblyCopyright("Copyright © 2016 - 2022")]
+[assembly: AssemblyCopyright("Copyright © 2016-2026 LIPtoH, omnizs38")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]
 
@@ -47,5 +47,5 @@ using System.Runtime.InteropServices;
 // You can specify all the values or you can default the Build and Revision Numbers
 // by using the '*' as shown below:
 // [assembly: AssemblyVersion("1.0.*")]
-[assembly: AssemblyVersion("0.3.1.0")]
-[assembly: AssemblyFileVersion("0.3.1.0")]
+[assembly: AssemblyVersion("0.4.0.0")]
+[assembly: AssemblyFileVersion("0.4.0.0")]

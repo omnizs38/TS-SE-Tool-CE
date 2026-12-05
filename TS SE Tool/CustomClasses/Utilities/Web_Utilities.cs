@@ -1,4 +1,4 @@
-﻿/*
+/*
    Copyright 2016-2022 LIPtoH <liptoh.codebase@gmail.com>
 
    Licensed under the Apache License, Version 2.0 (the "License");
@@ -39,19 +39,19 @@ namespace TS_SE_Tool.Utilities
     {
         public static Web_Utilities External = new Web_Utilities();
 
-        internal string linkCheckVersion    = "https://rebrand.ly/TS-SET-CheckVersion";
-        internal string linkDownloadVersion = "https://rebrand.ly/TS-SET-Download";
+        internal string linkCheckVersion    = "https://github.com/omnizs38/TS-SE-Tool/releases/latest/download/fileData.txt";
+        internal string linkDownloadVersion = "https://github.com/omnizs38/TS-SE-Tool/releases/latest/download";
         internal string linkYoutubeTutorial = "https://rebrand.ly/TS-SET-Tutorial";
 
         internal string linkHelpDeveloper = "https://www.paypal.me/LIPtoHCode";
-        internal string linkMailDeveloper = "liptoh.codebase@gmail.com";
+        internal string linkMailDeveloper = "https://github.com/omnizs38/TS-SE-Tool/issues";
 
         internal string linkSCSforum = "https://forum.scssoft.com/viewtopic.php?f=34&t=266092";
         internal string linTMPforum = "https://forum.truckersmp.com/index.php?/topic/79561-ts-saveeditor-tool";
-        internal string linGithub = "https://github.com/LIPtoH/TS-SE-Tool";
+        internal string linGithub = "https://github.com/omnizs38/TS-SE-Tool";
 
-        internal string linGithubReleases = "https://github.com/LIPtoH/TS-SE-Tool/releases";
-        internal string linGithubReleasesLatest = "https://github.com/LIPtoH/TS-SE-Tool/releases/latest";
+        internal string linGithubReleases = "https://github.com/omnizs38/TS-SE-Tool/releases";
+        internal string linGithubReleasesLatest = "https://github.com/omnizs38/TS-SE-Tool/releases/latest";
 
         private static System.Timers.Timer aTimer;
         private static byte atimerCounter = 0;
@@ -73,28 +73,32 @@ namespace TS_SE_Tool.Utilities
             aTimerControlText = _control.Text;
             SetTimer(_control);
 
-            string[] NewVersion = { "", "" };
+            string[] NewVersion = { "", "", "" };
             string newversionData = GetLatestVersionData(linkCheckVersion);
 
             if (newversionData != null)
             {
-                NewVersion = newversionData.Split(new char[] { '\t' });
+                string[] feed = newversionData.Trim().Split(new char[] { '\t' });
 
-                if (NewVersion[0] != null && NewVersion[0].Contains("TS.SE.Tool"))                
-                    NewVersion[0] = NewVersion[0].Replace("TS.SE.Tool.", "").Replace(".zip", "");
+                if (feed.Length >= 2 && feed[0].Trim() != "" && feed[1].Trim() != "")
+                {
+                    string fileName = feed[0].Trim();
 
-                aTimer.Stop();
-                aTimer.Dispose();
+                    NewVersion[0] = fileName.Replace("TS.SE.Tool.", "").Replace(".zip", "");
+                    NewVersion[1] = feed[1].Trim();
+                    NewVersion[2] = fileName;
 
-                return NewVersion;
+                    aTimer.Stop();
+                    aTimer.Dispose();
+
+                    return NewVersion;
+                }
             }
-            else
-            {
-                aTimer.Stop();
-                aTimer.Dispose();
 
-                return null;
-            }
+            aTimer.Stop();
+            aTimer.Dispose();
+
+            return null;
         }
 
         private string GetLatestVersionData(string url)
@@ -150,7 +154,7 @@ namespace TS_SE_Tool.Utilities
 
         private static void OnTimedEvent(Object source, ElapsedEventArgs e, Control _control)
         {
-            _control.BeginInvoke((MethodInvoker)delegate ()
+            _control.BeginInvoke((System.Windows.Forms.MethodInvoker)delegate ()
             {
                 atimerCounter++;
 

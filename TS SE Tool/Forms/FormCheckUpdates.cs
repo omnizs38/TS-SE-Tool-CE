@@ -1,4 +1,4 @@
-﻿/*
+/*
    Copyright 2016-2022 LIPtoH <liptoh.codebase@gmail.com>
 
    Licensed under the Apache License, Version 2.0 (the "License");
@@ -26,6 +26,7 @@ using System.Reflection;
 using System.IO;
 using System.Threading;
 using System.Net;
+using System.Net.Http;
 using System.Net.Mime;
 using System.Diagnostics;
 using System.Security.Cryptography;
@@ -263,23 +264,28 @@ namespace TS_SE_Tool
         }
 
         //Download
-        private void startDownload() //async 
+        private void startDownload()
         {
             labelStatus.ForeColor = this.ForeColor;
             labelStatus.Text = "Downloading...";
 
             Task t = Task.Run(() => {
-                var url = Web_Utilities.External.linkDownloadVersion;
-                var filename = Directory.GetCurrentDirectory() + @"\updater\ts.set.newversion.zip";
+                string fileName = (NewVersion.Length > 2 && !string.IsNullOrEmpty(NewVersion[2]))
+                    ? NewVersion[2]
+                    : "TS.SE.Tool." + NewVersion[0] + ".zip";
+
+                string url = Web_Utilities.External.linkDownloadVersion.TrimEnd('/') + "/" + fileName;
+                string filename = Directory.GetCurrentDirectory() + @"\updater\ts.set.newversion.zip";
 
                 try
                 {
-                    using (WebClient webClient = new WebClient())
+                    DownloadFast(url, filename);
+
+                    this.BeginInvoke((System.Windows.Forms.MethodInvoker)delegate
                     {
-                        webClient.DownloadProgressChanged += new DownloadProgressChangedEventHandler(client_DownloadProgressChanged);
-                        webClient.DownloadFileCompleted += new AsyncCompletedEventHandler(client_DownloadFileCompleted);
-                        webClient.DownloadFile(new Uri(url), filename); //DownloadFileTaskAsync
-                    }
+                        buttonOK.Enabled = true;
+                        labelStatus.Text = "Downloaded!";
+                    });
                 }
                 catch (Exception ex)
                 {
@@ -289,20 +295,131 @@ namespace TS_SE_Tool
             t.Wait();
         }
 
-        void client_DownloadProgressChanged(object sender, DownloadProgressChangedEventArgs e)
+        // Parallel ranged download from the GitHub release CDN, with a single-stream fallback
+        private void DownloadFast(string _url, string _path)
         {
-            this.BeginInvoke((MethodInvoker)delegate {
-                double bytesIn = double.Parse(e.BytesReceived.ToString());
-                double totalBytes = double.Parse(e.TotalBytesToReceive.ToString());
-                double percentage = bytesIn / totalBytes * 100;
-                progressBarDownload.Value = int.Parse(Math.Truncate(percentage).ToString());
-            });
+            Directory.CreateDirectory(Path.GetDirectoryName(_path));
+
+            using HttpClient client = new HttpClient();
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("TS-SE-Tool");
+            client.Timeout = TimeSpan.FromMinutes(30);
+
+            long total = -1;
+            bool rangeSupported = false;
+
+            using (HttpResponseMessage head = client.Send(new HttpRequestMessage(HttpMethod.Head, _url), HttpCompletionOption.ResponseHeadersRead))
+            {
+                head.EnsureSuccessStatusCode();
+                total = head.Content.Headers.ContentLength ?? -1;
+                rangeSupported = head.Headers.AcceptRanges.Any(x => string.Equals(x, "bytes", StringComparison.OrdinalIgnoreCase));
+            }
+
+            if (!rangeSupported || total < 4 * 1024 * 1024)
+            {
+                DownloadSingle(client, _url, _path);
+                return;
+            }
+
+            int parts = (int)Math.Min(6, Math.Max(2, total / (2 * 1024 * 1024)));
+            List<string> partFiles = new List<string>();
+            long downloaded = 0;
+
+            try
+            {
+                Task[] tasks = new Task[parts];
+
+                for (int i = 0; i < parts; i++)
+                {
+                    int part = i;
+                    long from = total * part / parts;
+                    long to = total * (part + 1) / parts - 1;
+                    string partFile = _path + ".part" + part;
+                    partFiles.Add(partFile);
+
+                    tasks[part] = Task.Run(async () =>
+                    {
+                        using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, _url);
+                        request.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(from, to);
+
+                        using HttpResponseMessage response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false);
+                        response.EnsureSuccessStatusCode();
+
+                        using Stream input = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
+                        using FileStream output = new FileStream(partFile, FileMode.Create, FileAccess.Write, FileShare.None, 128 * 1024);
+
+                        byte[] buffer = new byte[128 * 1024];
+                        int read;
+
+                        while ((read = await input.ReadAsync(buffer, 0, buffer.Length).ConfigureAwait(false)) > 0)
+                        {
+                            await output.WriteAsync(buffer, 0, read).ConfigureAwait(false);
+                            ReportDownloadProgress(Interlocked.Add(ref downloaded, read), total);
+                        }
+                    });
+                }
+
+                Task.WaitAll(tasks);
+
+                using (FileStream target = new FileStream(_path, FileMode.Create, FileAccess.Write, FileShare.None, 1024 * 1024))
+                {
+                    foreach (string partFile in partFiles)
+                    {
+                        using FileStream source = File.OpenRead(partFile);
+                        source.CopyTo(target);
+                    }
+                }
+            }
+            catch
+            {
+                foreach (string partFile in partFiles)
+                    if (File.Exists(partFile))
+                        File.Delete(partFile);
+
+                DownloadSingle(client, _url, _path);
+                return;
+            }
+            finally
+            {
+                foreach (string partFile in partFiles)
+                    if (File.Exists(partFile))
+                        File.Delete(partFile);
+            }
+
+            ReportDownloadProgress(total, total);
         }
 
-        void client_DownloadFileCompleted(object sender, AsyncCompletedEventArgs e)
+        private void DownloadSingle(HttpClient _client, string _url, string _path)
         {
-            buttonOK.Enabled = true;
-            labelStatus.Text = "Downloaded!";
+            using HttpResponseMessage response = _client.Send(new HttpRequestMessage(HttpMethod.Get, _url), HttpCompletionOption.ResponseHeadersRead);
+            response.EnsureSuccessStatusCode();
+
+            long total = response.Content.Headers.ContentLength ?? -1;
+            long done = 0;
+
+            using Stream input = response.Content.ReadAsStream();
+            using FileStream output = new FileStream(_path, FileMode.Create, FileAccess.Write, FileShare.None, 128 * 1024);
+            byte[] buffer = new byte[128 * 1024];
+            int read;
+
+            while ((read = input.Read(buffer, 0, buffer.Length)) > 0)
+            {
+                output.Write(buffer, 0, read);
+                done += read;
+                ReportDownloadProgress(done, total);
+            }
+        }
+
+        private void ReportDownloadProgress(long _done, long _total)
+        {
+            int percentage = _total > 0 ? (int)Math.Min(100, _done * 100 / _total) : 0;
+
+            if (!this.IsHandleCreated)
+                return;
+
+            this.BeginInvoke((System.Windows.Forms.MethodInvoker)delegate
+            {
+                progressBarDownload.Value = Math.Max(0, Math.Min(100, percentage));
+            });
         }
         //
     }

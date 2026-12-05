@@ -1,0 +1,14 @@
+TS SET (Truck Simulator Save Editor Tool)
+
+Original work Copyright 2016-2022 LIPtoH <liptoh.codebase@gmail.com>
+https://github.com/LIPtoH/TS-SE-Tool
+
+Modifications and maintenance Copyright 2026 omnizs38
+https://github.com/omnizs38/TS-SE-Tool
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+Files that carry their own license header keep that license.
+
+Bundled third-party component:
+  SII_Decrypt.dll - SII Decrypt (C++), MIT License, https://github.com/liam-dong/SII-Decrypt-cpp
+  See LICENSES/SII_Decrypt.txt

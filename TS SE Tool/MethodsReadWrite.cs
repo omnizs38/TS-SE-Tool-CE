@@ -1,4 +1,4 @@
-﻿/*
+/*
    Copyright 2016-2022 LIPtoH <liptoh.codebase@gmail.com>
 
    Licensed under the Apache License, Version 2.0 (the "License");
@@ -17,7 +17,7 @@ using System;
 using System.IO;
 using System.Globalization;
 using System.Windows.Forms;
-using System.Data.SqlServerCe;
+using Microsoft.Data.Sqlite;
 using System.Threading;
 using System.Drawing;
 using System.Linq;
@@ -603,8 +603,8 @@ namespace TS_SE_Tool
 
             string SiiSavePath = SavefilePath + @"\game.sii";
 
-            string dbPath = "dbs/" + GameType + "." + Path.GetFileName(Globals.ProfilesHex[comboBoxProfiles.SelectedIndex]) + ".sdf";
-            DBconnection = new SqlCeConnection("Data Source = " + dbPath);
+            string dbPath = "dbs/" + GameType + "." + Path.GetFileName(Globals.ProfilesHex[comboBoxProfiles.SelectedIndex]) + ".db";
+            DBconnection = NewDBConnection(dbPath);
 
             if (File.Exists(SiiSavePath))
                 CreateDatabase(dbPath);
@@ -861,7 +861,7 @@ namespace TS_SE_Tool
             if (SiiNunitData.UnidentifiedBlocks.Count > 0)
             {
                 MessageBox.Show("Some of the blocks in save file was not recognized and it may affect Program behavior." + Environment.NewLine + Environment.NewLine +
-                    "Please contact Developer via e-mail <" + Utilities.Web_Utilities.External.linkMailDeveloper + ">" + Environment.NewLine + Environment.NewLine +
+                    "Please report it at " + Utilities.Web_Utilities.External.linkMailDeveloper + Environment.NewLine + Environment.NewLine +
                     "Information can be found in error.log file.",
                     "Unidentified blocks in save file", MessageBoxButtons.OK, MessageBoxIcon.Information);
             }
@@ -1092,7 +1092,7 @@ namespace TS_SE_Tool
 
                         foreach (string dlcFolder in dlcFolders)
                         {
-                            string dbfilepath = Directory.GetCurrentDirectory() + @"\gameref\cache\" + gamename + "\\" + new DirectoryInfo(dlcFolder).Name + ".sdf";
+                            string dbfilepath = Directory.GetCurrentDirectory() + @"\gameref\cache\" + gamename + "\\" + new DirectoryInfo(dlcFolder).Name + ".db";
 
                             if (!File.Exists(dbfilepath) || (new FileInfo(dbfilepath).LastWriteTime < new FileInfo(dlcFolder).LastWriteTime))
                             {

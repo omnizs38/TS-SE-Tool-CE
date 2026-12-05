@@ -1,4 +1,4 @@
-﻿/*
+/*
    Copyright 2016-2022 LIPtoH <liptoh.codebase@gmail.com>
 
    Licensed under the Apache License, Version 2.0 (the "License");
@@ -45,7 +45,6 @@ namespace TS_SE_Tool
             IO_Utilities.LogWriter("--- START ---");
             IO_Utilities.LogWriter(AssemblyData.AssemblyProduct + " - " + AssemblyData.AssemblyVersion);
             DetectEnviroment.DetectOS();
-            DetectEnviroment.Get45PlusFromRegistry();
 
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
@@ -62,7 +61,7 @@ namespace TS_SE_Tool
             {
                 Exception ex = t.Exception;
 
-                string errorMsg = "An application error occurred. Please contact the Developer at " + Utilities.Web_Utilities.External.linkMailDeveloper + " . Information can be found in \" Errorlog \" file.";
+                string errorMsg = "An application error occurred. Please report it at " + Utilities.Web_Utilities.External.linkMailDeveloper + ". Information can be found in the Errorlog file.";
 
                 IO_Utilities.ErrorLogWriter(ex.Message + "\n\nStack Trace:\n" + ex.StackTrace);
 
@@ -95,7 +94,7 @@ namespace TS_SE_Tool
             {
                 Exception ex = (Exception)e.ExceptionObject;
 
-                string errorMsg = "An application error occurred. Please contact the Developer at " + Utilities.Web_Utilities.External.linkMailDeveloper + " . Information can be found in \" Errorlog \" file.";
+                string errorMsg = "An application error occurred. Please report it at " + Utilities.Web_Utilities.External.linkMailDeveloper + ". Information can be found in the Errorlog file.";
 
                 MessageBox.Show(errorMsg, "Non-UI Error", MessageBoxButtons.OK, MessageBoxIcon.Exclamation);
 

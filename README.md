@@ -1,38 +1,82 @@
-# TS SET
-Truck Simulator Save Editor Tool
+# TS SET — Truck Simulator Save Editor
 
-## Description
-Small tool for editing save files of Euro Truck Simulator 2 and American Truck Simulator.
+**English** | [Русский](README.ru.md)
 
-## OS
-Windows x64
+Small tool for editing save files of **Euro Truck Simulator 2** and **American Truck Simulator**.
 
-### Dependence
-.NET Framework 4.7.2
+![Main window](docs/screenshots/main-window.png)
 
-## You can:
-* add Custom paths for save files.
-* edit Local and Steam save files.
-* edit Player level and skill.
-* edit and share saved User Colors for truck and trailer.
-* edit amount of Money on account.
-* visit Cities and be able to grab cargo from discovered cities.
-* buy and\or upgrade Garages.
-* repair and\or refuel your Truck.
-* Share truck paint job.
-* repair Trailer.
-* create custom jobs for Freight market.
-* make basic edits to Cargo market.
-* share Truck position.
-* share GPS paths.
-* share Multiple Truck positions as one Convoy Control pack.
+## Features
 
-## Short term goals:
-* finish sharing functions for truck parts.
-* add editing and share functions for trailers.
- 
+* Custom paths for save files, local and Steam Cloud profiles.
+* Edit player level, XP and skills.
+* Edit the money on the account.
+* Edit and share saved user colors for trucks and trailers.
+* Visit cities and unlock cargo from discovered cities.
+* Buy and/or upgrade garages.
+* Repair and/or refuel trucks, repair trailers.
+* Create custom jobs for the Freight market and basic edits for the Cargo market.
+* Share truck paint jobs, truck positions, GPS paths and Convoy Control packs.
 
-## Long term goals:
-* add the ability to creat jobs for Cargo market (have couple ideas)
-* get map data from game\game generated files.
-* scan mods for data (trucks, cargo...)
+## Supported game versions
+
+| Game | Save version | Game version |
+|------|--------------|--------------|
+| Euro Truck Simulator 2 | 61 – 105 | 1.43.x – 1.62.x |
+| American Truck Simulator | 61 – 105 | 1.43.x – 1.62.x |
+
+Older saves are still readable. Blocks and fields added by newer game versions are preserved as-is
+when saving, so unknown data is not lost.
+
+## Requirements
+
+* Windows x64.
+* [.NET 11 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/11.0).
+* Runtime assets (`img`, `lang`, `gameref`) that ship with the release archive.
+
+## Build
+
+```powershell
+dotnet build "TS SE Tool.sln" -c Release
+```
+
+The application is a self-contained folder: copy the build output next to `img`, `lang`, `gameref`
+and `updater`.
+
+## Updates
+
+The app checks for updates on startup (once per 24 hours) and can download and install a new version
+with one click.
+
+* Update feed: `https://github.com/omnizs38/TS-SE-Tool/releases/latest/download/fileData.txt`
+* The archive is downloaded from the GitHub release CDN with parallel range requests (up to 6
+  connections, single-stream fallback) and verified with SHA-512 before installation.
+* `updater.exe` replaces the files after the app exits.
+
+![About window](docs/screenshots/about-box.png)
+
+### Publishing a release
+
+1. Build `Release` and prepare the distribution folder (`TS SE Tool.exe`, DLLs, `updater\`, `img\`,
+   `lang\`, `gameref\`).
+2. Pack it as `TS.SE.Tool.<version>.zip`.
+3. Generate the feed file next to the archive: `updater.exe path\to\TS.SE.Tool.<version>.zip`
+   — this creates `fileData.txt` with the file name and its SHA-512.
+4. Create a GitHub release whose tag matches the version and attach **both** `fileData.txt` and the
+   `.zip` as assets. The app resolves `releases/latest/download/fileData.txt` automatically.
+
+The repository contains source code only; `img`, `lang` and `gameref` are distributed with releases.
+
+## Authors
+
+* Original author: **LIPtoH** — <liptoh.codebase@gmail.com> — https://github.com/LIPtoH/TS-SE-Tool
+* Maintainer: **omnizs38** — https://github.com/omnizs38/TS-SE-Tool
+
+## License
+
+Apache License 2.0 — see [LICENSE](LICENSE). Original copyright notices are kept, see [NOTICE](NOTICE).
+
+## Third-party
+
+* [SII Decrypt (C++)](https://github.com/liam-dong/SII-Decrypt-cpp) — MIT, see
+  [LICENSES/SII_Decrypt.txt](LICENSES/SII_Decrypt.txt).

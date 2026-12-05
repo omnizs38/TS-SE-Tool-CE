@@ -18,7 +18,6 @@ using System.Windows.Forms;
 using System.Collections.Generic;
 using System.IO;
 using System.IO.Compression;
-using ICSharpCode.SharpZipLib.GZip;
 
 namespace TS_SE_Tool.Utilities
 {
@@ -29,22 +28,16 @@ namespace TS_SE_Tool.Utilities
             if (_text == null)
                 return null;
 
-            using (Stream memOutput = new MemoryStream())            
-                using (GZipOutputStream zipOut = new GZipOutputStream(memOutput))                
-                    using (StreamWriter writer = new StreamWriter(zipOut))
-                    {
-                        writer.Write(_text);
+            using (MemoryStream memOutput = new MemoryStream())
+            {
+                using (GZipStream zipOut = new GZipStream(memOutput, CompressionMode.Compress, true))
+                using (StreamWriter writer = new StreamWriter(zipOut))
+                {
+                    writer.Write(_text);
+                }
 
-                        writer.Flush();
-                        zipOut.Finish();
-
-                        byte[] bytes = new byte[memOutput.Length];
-                        memOutput.Seek(0, SeekOrigin.Begin);
-                        memOutput.Read(bytes, 0, bytes.Length);
-
-                        return bytes;
-                    }
-
+                return memOutput.ToArray();
+            }
 
         }
 
@@ -74,7 +67,7 @@ namespace TS_SE_Tool.Utilities
                 return null;
 
             using (Stream memInput = new MemoryStream(bytes))
-                using (GZipInputStream zipInput = new GZipInputStream(memInput))
+                using (GZipStream zipInput = new GZipStream(memInput, CompressionMode.Decompress))
                     using (StreamReader reader = new StreamReader(zipInput))
                     {
                         string text = reader.ReadToEnd();

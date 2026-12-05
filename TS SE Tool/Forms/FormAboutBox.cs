@@ -53,10 +53,8 @@ namespace TS_SE_Tool
 
             //
             string[][] referencies = { 
-                new string[] { "SII Decrypt", "https://github.com/ncs-sniper/SII_Decrypt" },
+                new string[] { "SII Decrypt", "https://github.com/liam-dong/SII-Decrypt-cpp" },
                 new string[] {"PsColorPicker", "https://github.com/exectails/PsColorPicker"},
-                new string[] {"SharpZipLib", "https://github.com/icsharpcode/SharpZipLib"},
-                new string[] {"SqlCeBulkCopy", "https://github.com/ErikEJ/SqlCeBulkCopy"},
                 new string[] {"DDSImageParser.cs", "https://gist.github.com/soeminnminn/e9c4c99867743a717f5b"},
                 new string[] {"TGASharpLib", "https://github.com/ALEXGREENALEX/TGASharpLib"},
                 new string[] {"FlexibleMessageBox", "http://www.codeproject.com/Articles/601900/FlexibleMessageBox"},
@@ -70,8 +68,8 @@ namespace TS_SE_Tool
             }
             //
             textBoxDescription.Text = "";
-            textBoxDescription.Text += "This program created by\r\nLIPtoH <" + Utilities.Web_Utilities.External.linkMailDeveloper +
-                                        ">\r\n" + Utilities.Web_Utilities.External.linGithub + "\r\n\r\n";
+            textBoxDescription.Text += "Original author: LIPtoH <liptoh.codebase@gmail.com>\r\nhttps://github.com/LIPtoH/TS-SE-Tool\r\n\r\n";
+            textBoxDescription.Text += "Maintained by: omnizs38\r\n" + Utilities.Web_Utilities.External.linGithub + "\r\n\r\n";
             textBoxDescription.Text += "Tools and projects used in this project:\r\n\r\n";
 
             textBoxDescription.Text += referenciesText;

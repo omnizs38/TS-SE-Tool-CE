@@ -631,7 +631,7 @@ namespace TS_SE_Tool
                     if (this.GetType().GetProperty(propertyName, BindingFlags.Instance | BindingFlags.NonPublic) != null)
                         sbResult.AppendLine(" user_data[" + i.ToString() + "]: " + this[propertyName]);
                     else                    
-                        sbResult.AppendLine(user_data_array[i]);                    
+                        sbResult.AppendLine(" user_data[" + i.ToString() + "]: " + user_data_array[i]);
                 }
 
             sbResult.AppendLine(" active_mods: " + ActiveMods.Capacity.ToString());

@@ -1,4 +1,4 @@
-﻿/*
+/*
    Copyright 2016-2022 LIPtoH <liptoh.codebase@gmail.com>
 
    Licensed under the Apache License, Version 2.0 (the "License");
@@ -53,7 +53,7 @@ namespace TS_SE_Tool
             }
 
             int MemFileFrm = -1;
-            UInt32 buff = (UInt32)FileDataB.Length;
+            nuint buff = (nuint)FileDataB.Length;
 
             fixed (byte* ptr = FileDataB)
             {
@@ -78,8 +78,8 @@ namespace TS_SE_Tool
                             IO_Utilities.LogWriter("Decoding file: " + _savefile_path);
 
                         int result = -1;
-                        uint newbuff = 0;
-                        uint* newbuffP = &newbuff;
+                        nuint newbuff = 0;
+                        nuint* newbuffP = &newbuff;
 
                         fixed (byte* ptr = FileDataB)
                         {
@@ -117,8 +117,8 @@ namespace TS_SE_Tool
                             IO_Utilities.LogWriter("Decoding file: " + _savefile_path);
 
                         int result = -1;
-                        uint newbuff = 0;
-                        uint* newbuffP = &newbuff;
+                        nuint newbuff = 0;
+                        nuint* newbuffP = &newbuff;
 
                         fixed (byte* ptr = FileDataB)
                         {
@@ -156,18 +156,18 @@ namespace TS_SE_Tool
         }
 
         //SII decrypt
-        [DllImport(@"libs/SII_Decrypt.dll", EntryPoint = "GetFileFormat")]
+        [DllImport(@"SII_Decrypt.dll", EntryPoint = "GetFileFormat")]
         public static extern Int32 SIIGetFileFormat(string FilePath);
 
         //unsafe
-        [DllImport(@"libs/SII_Decrypt.dll", EntryPoint = "GetMemoryFormat")]
-        public static extern unsafe Int32 SIIGetMemoryFormat(byte* InputMS, uint InputMSSize);
+        [DllImport(@"SII_Decrypt.dll", EntryPoint = "GetMemoryFormat")]
+        public static extern unsafe Int32 SIIGetMemoryFormat(byte* InputMS, nuint InputMSSize);
 
-        [DllImport(@"libs/SII_Decrypt.dll", EntryPoint = "DecryptAndDecodeMemory")]
-        public static extern unsafe Int32 SIIDecryptAndDecodeMemory(byte* InputMS, uint InputMSSize, byte* OutputMS, uint* OutputMSSize);
+        [DllImport(@"SII_Decrypt.dll", EntryPoint = "DecryptAndDecodeMemory")]
+        public static extern unsafe Int32 SIIDecryptAndDecodeMemory(byte* InputMS, nuint InputMSSize, byte* OutputMS, nuint* OutputMSSize);
 
-        [DllImport(@"libs/SII_Decrypt.dll", EntryPoint = "DecodeMemory")]
-        public static extern unsafe Int32 SIIDecodeMemory(byte* InputMS, uint InputMSSize, byte* OutputMS, uint* OutputMSSize);
+        [DllImport(@"SII_Decrypt.dll", EntryPoint = "DecodeMemory")]
+        public static extern unsafe Int32 SIIDecodeMemory(byte* InputMS, nuint InputMSSize, byte* OutputMS, nuint* OutputMSSize);
 
         private string SIIresultDecode (int inputR)
         {

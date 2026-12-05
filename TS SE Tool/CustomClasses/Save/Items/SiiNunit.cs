@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 
 using TS_SE_Tool.Save.DataFormat;
@@ -18,6 +19,9 @@ namespace TS_SE_Tool.Save.Items
         internal List<string> UnidentifiedBlocks = new List<string>();
 
         internal List<string> NamelessControlList = new List<string>();
+
+        //Raw lines of every parsed block, used to keep fields this build does not know about
+        internal Dictionary<string, List<string>> RawBlocks = new Dictionary<string, List<string>>();
 
         internal Economy Economy
         {
@@ -450,6 +454,8 @@ namespace TS_SE_Tool.Save.Items
                         Data.Add(workLine);
 
                     } while (!_input[line].StartsWith("}"));
+
+                    RawBlocks[nameless] = Data;
 
                     return Data;
                 }
@@ -921,7 +927,58 @@ namespace TS_SE_Tool.Save.Items
 
             returnString = returnSB.ToString();
 
-            return returnString;
+            return MergeRawFields(returnString);
+        }
+
+        // Re-adds fields of a known block that the current parser does not model (new game version fields)
+        private static string BaseTag(string _tag)
+        {
+            int bracket = _tag.IndexOf('[');
+
+            return bracket > 0 ? _tag.Substring(0, bracket) : _tag;
+        }
+
+        private string MergeRawFields(string _printed)
+        {
+            if (RawBlocks.Count == 0)
+                return _printed;
+
+            return Regex.Replace(_printed, @"(?m)^(?<type>\w+)\s*:\s*(?<name>\S+)\s*\{\r?\n(?<body>.*?)^\}\r?$", match =>
+            {
+                if (!RawBlocks.TryGetValue(match.Groups["name"].Value, out List<string> rawLines))
+                    return match.Value;
+
+                HashSet<string> printedTags = new HashSet<string>();
+
+                foreach (string bodyLine in match.Groups["body"].Value.Split('\n'))
+                {
+                    int colon = bodyLine.IndexOf(':');
+
+                    if (colon > 0)
+                        printedTags.Add(BaseTag(bodyLine.Substring(0, colon).Trim()));
+                }
+
+                StringBuilder missing = new StringBuilder();
+
+                foreach (string rawLine in rawLines)
+                {
+                    int colon = rawLine.IndexOf(':');
+
+                    if (colon <= 0 || rawLine.Contains('{'))
+                        continue;
+
+                    // Base tag match: arrays are compared by their name, so removed elements stay removed
+                    if (!printedTags.Contains(BaseTag(rawLine.Substring(0, colon).Trim())))
+                        missing.Append(rawLine.TrimEnd()).Append("\r\n");
+                }
+
+                if (missing.Length == 0)
+                    return match.Value;
+
+                int braceIndex = match.Value.LastIndexOf('}');
+
+                return match.Value.Substring(0, braceIndex) + missing + match.Value.Substring(braceIndex);
+            }, RegexOptions.Singleline);
         }
 
     }

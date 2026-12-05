@@ -80,6 +80,7 @@ ipch/
 *.opendb
 *.opensdf
 *.sdf
+*.db
 *.cachefile
 *.VC.db
 *.VC.VC.opendb
@@ -259,3 +260,25 @@ paket-files/
 # Python Tools for Visual Studio (PTVS)
 __pycache__/
 *.pyc
+
+# --- TS SET build and runtime ---
+# Build output
+[Bb]in/
+[Oo]bj/
+
+# Runtime data next to the executable (assets and caches are distributed separately)
+dbs/
+gameref/
+updater/
+lang/
+img/
+config.cfg
+log.log
+errorlog.log
+*.db
+dist/
+
+# IDE
+.vs/
+*.user
+*.suo

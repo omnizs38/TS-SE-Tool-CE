@@ -26,7 +26,6 @@ using System.Linq;
 using System.Threading;
 using System.Windows.Forms;
 using System.Reflection;
-using ICSharpCode.SharpZipLib.GZip;
 using Microsoft.Win32;
 using TS_SE_Tool.Utilities;
 
@@ -385,8 +384,13 @@ namespace TS_SE_Tool
 
                 try
                 {
-                    //string SteamInstallPath = Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Valve\Steam", "InstallPath", null).ToString();
-                    string SteamInstallPath = Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Valve\Steam", "InstallPath", null).ToString();
+                    // Steam writes its keys into the 32-bit registry view, so read that view explicitly
+                    string SteamInstallPath = null;
+                    using (Microsoft.Win32.RegistryKey steamKey = Microsoft.Win32.RegistryKey.OpenBaseKey(Microsoft.Win32.RegistryHive.LocalMachine, Microsoft.Win32.RegistryView.Registry32).OpenSubKey(@"SOFTWARE\Valve\Steam"))
+                    {
+                        if (steamKey != null)
+                            SteamInstallPath = steamKey.GetValue("InstallPath") as string;
+                    }
 
                     if (SteamInstallPath == null)
                     {
