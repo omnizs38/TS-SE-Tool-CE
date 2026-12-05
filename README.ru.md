@@ -1,4 +1,4 @@
-# TS-Se Tool CE — редактор сохранений для симуляторов грузовиков
+# TS-Se Tool CE — редактор сохранений для Euro Truck Simulator 2/American Truck Simulator
 
 [English](README.md) | **Русский**
 
