@@ -37,4 +37,8 @@
     </Content>
   </ItemGroup>
 
+  <ItemGroup Condition="Exists('RuntimeAssets.zip')">
+    <EmbeddedResource Include="RuntimeAssets.zip" />
+  </ItemGroup>
+
 </Project>

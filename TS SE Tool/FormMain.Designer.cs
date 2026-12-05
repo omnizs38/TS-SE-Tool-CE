@@ -2505,7 +2505,7 @@ namespace TS_SE_Tool
             this.MinimumSize = new System.Drawing.Size(850, 660);
             this.Name = "FormMain";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "TS-Se Tool CE";
+            this.Text = "TS-SE Tool CE";
             this.FormClosing += new System.Windows.Forms.FormClosingEventHandler(this.FormMain_FormClosing);
             this.Shown += new System.EventHandler(this.FormMain_Shown);
             this.menuStripMain.ResumeLayout(false);

@@ -1,4 +1,4 @@
-# TS-Se Tool CE — Truck Simulator Save Editor
+# TS-SE Tool CE — Truck Simulator Save Editor
 
 **English** | [Русский](README.ru.md)
 
@@ -66,6 +66,19 @@ with one click.
    `.zip` as assets. The app resolves `releases/latest/download/fileData.txt` automatically.
 
 The repository contains source code only; `img`, `lang` and `gameref` are distributed with releases.
+
+## Releases
+
+Each GitHub release contains:
+
+* `TS.SE.Tool.<version>.zip` — portable build (requires the .NET 11 Desktop Runtime); unpack and run.
+* `TS-SE-Tool-CE-<version>-win-x64.exe` — self-contained single file, no .NET installation needed. On
+  first run it unpacks `img`, `lang` and `gameref` next to itself.
+* `SHA256SUMS.txt` — SHA-256 of the archive and the executable.
+* `fileData.txt` — update feed with the SHA-512 of the archive.
+
+Releases are built by GitHub Actions (`.github/workflows/release.yml`) on every `v*` tag. The workflow
+also scans the binaries on VirusTotal and puts the report links into the release notes.
 
 ## Authors
 

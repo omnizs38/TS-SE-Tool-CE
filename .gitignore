@@ -282,3 +282,7 @@ dist/
 .vs/
 *.user
 *.suo
+
+# --- generated release assets ---
+TS SE Tool/RuntimeAssets/
+TS SE Tool/RuntimeAssets.zip

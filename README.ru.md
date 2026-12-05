@@ -1,4 +1,4 @@
-# TS-Se Tool CE — редактор сохранений для Euro Truck Simulator 2/American Truck Simulator
+# TS-SE Tool CE — редактор сохранений для Euro Truck Simulator 2/American Truck Simulator
 
 [English](README.md) | **Русский**
 
@@ -67,6 +67,20 @@ dotnet build "TS SE Tool.sln" -c Release
    `fileData.txt` и `.zip`. Программа сама найдёт `releases/latest/download/fileData.txt`.
 
 В репозитории только исходный код; `img`, `lang` и `gameref` поставляются с релизами.
+
+## Релизы
+
+В каждом релизе на GitHub:
+
+* `TS.SE.Tool.<версия>.zip` — портативная сборка (нужен .NET 11 Desktop Runtime); распакуйте и
+  запустите.
+* `TS-SE-Tool-CE-<версия>-win-x64.exe` — самодостаточный одиночный файл, установка .NET не нужна.
+  При первом запуске распаковывает `img`, `lang` и `gameref` рядом с собой.
+* `SHA256SUMS.txt` — SHA-256 архива и exe.
+* `fileData.txt` — лента автообновления с SHA-512 архива.
+
+Релизы собирает GitHub Actions (`.github/workflows/release.yml`) по тегам `v*`. Тот же workflow
+загружает файлы на VirusTotal и добавляет ссылки на отчёты в описание релиза.
 
 ## Авторы
 

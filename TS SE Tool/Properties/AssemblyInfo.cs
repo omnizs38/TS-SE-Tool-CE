@@ -20,11 +20,11 @@ using System.Runtime.InteropServices;
 // General Information about an assembly is controlled through the following
 // set of attributes. Change these attribute values to modify the information
 // associated with an assembly.
-[assembly: AssemblyTitle("TS-Se Tool CE")]
+[assembly: AssemblyTitle("TS-SE Tool CE")]
 [assembly: AssemblyDescription("Small tool for editing save files of Euro Truck Simulator 2 and American Truck Simulator")]
 [assembly: AssemblyConfiguration("")]
 [assembly: AssemblyCompany("omnizs38")]
-[assembly: AssemblyProduct("TS-Se Tool CE")]
+[assembly: AssemblyProduct("TS-SE Tool CE")]
 [assembly: AssemblyCopyright("Copyright © 2016-2026 LIPtoH, omnizs38")]
 [assembly: AssemblyTrademark("")]
 [assembly: AssemblyCulture("")]

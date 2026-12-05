@@ -15,7 +15,10 @@
 */
 using System;
 using System.Collections.Generic;
+using System.IO;
+using System.IO.Compression;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 using System.Threading;
@@ -33,6 +36,10 @@ namespace TS_SE_Tool
         [STAThread]
         static void Main()
         {
+            // Assets are resolved relative to the executable, not the shortcut's working directory
+            Directory.SetCurrentDirectory(AppContext.BaseDirectory);
+            ExtractRuntimeAssets();
+
             // Add the event handler for handling UI thread exceptions to the event
             Application.ThreadException += new ThreadExceptionEventHandler(UIThreadException);
 
@@ -50,6 +57,19 @@ namespace TS_SE_Tool
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new FormMain());
             IO_Utilities.LogWriter("--- END ---");
+        }
+
+        // Standalone build: unpack bundled runtime assets next to the executable on first run
+        private static void ExtractRuntimeAssets()
+        {
+            if (Directory.Exists("img") && Directory.Exists("lang"))
+                return;
+
+            using (Stream archive = Assembly.GetExecutingAssembly().GetManifestResourceStream("TS_SE_Tool.RuntimeAssets.zip"))
+            {
+                if (archive != null)
+                    ZipFile.ExtractToDirectory(archive, Directory.GetCurrentDirectory(), true);
+            }
         }
 
         // Handle the UI exceptions by showing a dialog box, and asking the user whether

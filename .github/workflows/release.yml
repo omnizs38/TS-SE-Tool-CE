@@ -1,0 +1,158 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 90
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '11.0.x'
+
+      - name: Resolve version
+        id: ver
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            $tag = $env:GITHUB_REF_NAME
+          } else {
+            $tag = 'v0.4.0.0'
+          }
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          "version=$($tag -replace '^v', '')" >> $env:GITHUB_OUTPUT
+
+      - name: Download runtime assets
+        shell: pwsh
+        run: |
+          curl.exe -sSL --retry 3 -o assets.zip "https://github.com/LIPtoH/TS-SE-Tool/releases/download/v0.3.1.0/TS.SE.Tool.0.3.1.0.zip"
+          if ($LASTEXITCODE -ne 0) { throw "Failed to download runtime assets" }
+          Expand-Archive assets.zip -DestinationPath assets -Force
+
+      - name: Build application
+        shell: pwsh
+        run: dotnet build "TS SE Tool.sln" -c Release
+
+      - name: Package archive
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          $stage = "dist/TS.SE.Tool.$env:VERSION"
+          New-Item -ItemType Directory -Force $stage | Out-Null
+          Copy-Item "TS SE Tool/bin/Release/*" $stage -Recurse -Force
+          Get-ChildItem $stage -Recurse -Filter *.pdb | Remove-Item -Force
+          Remove-Item "$stage/runtimes" -Recurse -Force -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Force "$stage/runtimes/win-x64/native" | Out-Null
+          Copy-Item "TS SE Tool/bin/Release/runtimes/win-x64/native/*" "$stage/runtimes/win-x64/native" -Force
+          foreach ($d in 'img','lang','gameref') { Copy-Item "assets/$d" $stage -Recurse -Force }
+          Copy-Item LICENSE,NOTICE,README.md,README.ru.md $stage -Force
+          Copy-Item LICENSES $stage -Recurse -Force
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          [IO.Compression.ZipFile]::CreateFromDirectory($stage, "dist/TS.SE.Tool.$env:VERSION.zip", [IO.Compression.CompressionLevel]::Optimal, $false)
+
+      - name: Publish standalone x64 exe
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          New-Item -ItemType Directory -Force "TS SE Tool/RuntimeAssets" | Out-Null
+          foreach ($d in 'img','lang','gameref') { Copy-Item "assets/$d" "TS SE Tool/RuntimeAssets" -Recurse -Force }
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          [IO.Compression.ZipFile]::CreateFromDirectory("TS SE Tool/RuntimeAssets", "TS SE Tool/RuntimeAssets.zip", [IO.Compression.CompressionLevel]::Optimal, $false)
+
+          dotnet publish "TS SE Tool/TS SE Tool.csproj" -c Release -r win-x64 --self-contained true `
+            -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o publish
+          if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed" }
+
+          Copy-Item "publish/TS SE Tool.exe" "dist/TS-SE-Tool-CE-$env:VERSION-win-x64.exe"
+
+      - name: Checksums and update feed
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          $archive = "dist/TS.SE.Tool.$env:VERSION.zip"
+          $exe = "dist/TS-SE-Tool-CE-$env:VERSION-win-x64.exe"
+          $shaZip = (Get-FileHash $archive -Algorithm SHA256).Hash
+          $shaExe = (Get-FileHash $exe -Algorithm SHA256).Hash
+          Set-Content "dist/SHA256SUMS.txt" @("$shaZip  $(Split-Path $archive -Leaf)", "$shaExe  $(Split-Path $exe -Leaf)") -Encoding ascii
+          $sha512 = (Get-FileHash $archive -Algorithm SHA512).Hash
+          Set-Content "dist/fileData.txt" "$(Split-Path $archive -Leaf)`t$sha512" -NoNewline -Encoding ascii
+
+      - name: VirusTotal scan
+        id: vt
+        continue-on-error: true
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+          VT_API_KEY: ${{ secrets.VT_API_KEY }}
+        run: |
+          & ./tools/virustotal.ps1 -Path "dist/TS.SE.Tool.$env:VERSION.zip","dist/TS-SE-Tool-CE-$env:VERSION-win-x64.exe" -ApiKey $env:VT_API_KEY | Out-File vt-links.md -Encoding utf8
+
+      - name: Release notes
+        shell: pwsh
+        env:
+          VERSION: ${{ steps.ver.outputs.version }}
+        run: |
+          $previous = git describe --tags --abbrev=0 "HEAD^" 2>$null
+          $range = if ($previous) { "$previous..HEAD" } else { "HEAD" }
+          $changes = (git log $range --pretty="- %s" --no-merges | Select-Object -First 40)
+          $vt = if (Test-Path vt-links.md) { (Get-Content vt-links.md) -join "`n" } else { "не удалось получить отчёт" }
+          $hashes = (Get-Content dist/SHA256SUMS.txt) -join "`n"
+
+          $notes = @(
+            "TS-SE Tool CE v$env:VERSION",
+            "",
+            "### Изменения",
+            ($changes -join "`n"),
+            "",
+            "### Установка",
+            "Архив: распакуйте и запустите TS SE Tool.exe.",
+            "Отдельный TS-SE-Tool-CE-$env:VERSION-win-x64.exe самодостаточен (не требует установленного .NET) и при первом запуске распаковывает ресурсы рядом с собой.",
+            "Требования: Windows x64.",
+            "",
+            "### SHA-256",
+            '```',
+            $hashes,
+            '```',
+            "",
+            "### VirusTotal",
+            $vt
+          ) -join "`n"
+
+          $notes | Out-File release-notes.md -Encoding utf8
+
+      - name: Publish release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.ver.outputs.version }}
+          TAG: ${{ steps.ver.outputs.tag }}
+        run: |
+          $files = @(
+            "dist/TS.SE.Tool.$env:VERSION.zip",
+            "dist/TS-SE-Tool-CE-$env:VERSION-win-x64.exe",
+            "dist/fileData.txt",
+            "dist/SHA256SUMS.txt"
+          )
+          gh release view $env:TAG -R $env:GITHUB_REPOSITORY 2>$null | Out-Null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $env:TAG @files -R $env:GITHUB_REPOSITORY --clobber
+            gh release edit $env:TAG -R $env:GITHUB_REPOSITORY --notes-file release-notes.md
+          } else {
+            gh release create $env:TAG @files -R $env:GITHUB_REPOSITORY --title "TS-SE Tool CE v$env:VERSION" --notes-file release-notes.md
+          }
