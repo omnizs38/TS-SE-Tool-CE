@@ -113,9 +113,8 @@ namespace TS_SE_Tool.Utilities
         {
             try
             {
-                string byteArrayString = StringToByteArrayStringFull(_input);
-
-                if (!CheckStringAlphaNumeric(byteArrayString))
+                // Only quoted values lose their quotes; unquoted ones like trailer.scs_box must stay as they are
+                if (_input != null && _input.Length >= 2 && _input.StartsWith("\"") && _input.EndsWith("\""))
                     return _input.Substring(1, _input.Length - 2);
                 else
                     return _input;

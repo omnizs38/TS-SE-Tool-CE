@@ -64,7 +64,8 @@ namespace TS_SE_Tool.Utilities
                 }
                 else
                 {
-                    return _input.ToString("g6", System.Globalization.CultureInfo.InvariantCulture);
+                    // "g6" rounds whole numbers like 9999999 to 1e+07, which the game reads as a different value
+                    return intFloat.ToString(System.Globalization.CultureInfo.InvariantCulture);
                 }
             }
             else

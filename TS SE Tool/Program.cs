@@ -41,7 +41,6 @@ namespace TS_SE_Tool
 
             // Assets are resolved relative to the executable, not the shortcut's working directory
             Directory.SetCurrentDirectory(AppContext.BaseDirectory);
-            ExtractRuntimeAssets();
 
             // Add the event handler for handling UI thread exceptions to the event
             Application.ThreadException += new ThreadExceptionEventHandler(UIThreadException);
@@ -51,6 +50,8 @@ namespace TS_SE_Tool
 
             // Add the event handler for handling non-UI thread exceptions to the event
             AppDomain.CurrentDomain.UnhandledException += new UnhandledExceptionEventHandler(CurrentDomain_UnhandledException);
+
+            ExtractRuntimeAssets();
 
             IO_Utilities.LogWriter("--- START ---");
             IO_Utilities.LogWriter(AssemblyData.AssemblyProduct + " - " + AssemblyData.AssemblyVersion);
@@ -68,10 +69,20 @@ namespace TS_SE_Tool
             if (Directory.Exists("img") && Directory.Exists("lang"))
                 return;
 
-            using (Stream archive = Assembly.GetExecutingAssembly().GetManifestResourceStream("TS_SE_Tool.RuntimeAssets.zip"))
+            try
             {
-                if (archive != null)
-                    ZipFile.ExtractToDirectory(archive, Directory.GetCurrentDirectory(), true);
+                using (Stream archive = Assembly.GetExecutingAssembly().GetManifestResourceStream("TS_SE_Tool.RuntimeAssets.zip"))
+                {
+                    if (archive != null)
+                        ZipFile.ExtractToDirectory(archive, Directory.GetCurrentDirectory(), true);
+                }
+            }
+            catch (Exception ex)
+            {
+                // Second instance extracting at the same time, read-only folder, missing asset in the archive
+                IO_Utilities.ErrorLogWriter("Runtime assets extraction failed: " + ex.Message);
+                MessageBox.Show("Could not unpack the bundled resources next to the program. Run the editor from a writable folder." + Environment.NewLine + Environment.NewLine + ex.Message,
+                    "TS-SE Tool CE", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 

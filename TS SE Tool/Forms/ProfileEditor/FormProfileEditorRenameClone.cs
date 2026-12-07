@@ -277,7 +277,12 @@ namespace TS_SE_Tool
                             existingDirList.Add(Utilities.TextUtilities.FromHexToString(Path.GetFileName(dir)));
                         }
 
-                        if (NewProfileName != InitialName || existingDirList.Contains(NewProfileName))
+                        if (NewProfileName != InitialName && existingDirList.Contains(NewProfileName))
+                        {
+                            // Copying into an existing profile would overwrite it and the cleanup would delete it
+                            MessageBox.Show("A profile with this name already exists. Choose another name.");
+                        }
+                        else if (NewProfileName != InitialName || existingDirList.Contains(NewProfileName))
                         {
                             try
                             {
@@ -364,11 +369,11 @@ namespace TS_SE_Tool
                                         File.Delete(InitialPath + ".zip");
                                         break;
                                     delete:
-                                        Directory.Delete(NewFolderPath);
+                                        Directory.Delete(NewFolderPath, true);
                                         break;
                                     default:
                                         MessageBox.Show("Unexpected error. Deleting new Profile.");
-                                        Directory.Delete(NewFolderPath);
+                                        Directory.Delete(NewFolderPath, true);
                                         break;
                                 }
                             }
@@ -537,11 +542,11 @@ namespace TS_SE_Tool
                                         MessageBox.Show("Profile write failed");
                                         goto delete;
                                     delete:
-                                        Directory.Delete(NewFolderPath);
+                                        Directory.Delete(NewFolderPath, true);
                                         break;
                                     default:
                                         MessageBox.Show("Unexpected error. Deleting new Profile.");
-                                        Directory.Delete(NewFolderPath);
+                                        Directory.Delete(NewFolderPath, true);
                                         break;
                                 }
                             }

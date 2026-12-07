@@ -33,6 +33,8 @@ namespace TS_SE_Tool.Save.Items
 
         internal SCS_Float my_slave_trailer_placements { get; set; } = 0;
 
+        internal List<Vector_3f_4f> my_slave_trailer_placement_entries { get; set; } = new List<Vector_3f_4f>();
+
         internal bool my_trailer_attached { get; set; } = false;
 
         internal bool my_trailer_used { get; set; } = false;
@@ -48,6 +50,8 @@ namespace TS_SE_Tool.Save.Items
         internal Vector_3f_4f trailer_placement { get; set; } = new Vector_3f_4f();
 
         internal SCS_Float slave_trailer_placements { get; set; } = 0;
+
+        internal List<Vector_3f_4f> slave_trailer_placement_entries { get; set; } = new List<Vector_3f_4f>();
 
         internal bool schedule_transfer_to_hq { get; set; } = false;
 
@@ -190,6 +194,12 @@ namespace TS_SE_Tool.Save.Items
                                 break;
                             }
 
+                        case var s when s.StartsWith("my_slave_trailer_placements["):
+                            {
+                                my_slave_trailer_placement_entries.Add(new Vector_3f_4f(dataLine));
+                                break;
+                            }
+
                         case "my_trailer_attached":
                             {
                                 my_trailer_attached = bool.Parse(dataLine);
@@ -235,6 +245,12 @@ namespace TS_SE_Tool.Save.Items
                         case "slave_trailer_placements":
                             {
                                 slave_trailer_placements = dataLine;
+                                break;
+                            }
+
+                        case var s when s.StartsWith("slave_trailer_placements["):
+                            {
+                                slave_trailer_placement_entries.Add(new Vector_3f_4f(dataLine));
                                 break;
                             }
 
@@ -412,6 +428,8 @@ namespace TS_SE_Tool.Save.Items
             returnSB.AppendLine(" my_truck_placement_valid: " + my_truck_placement_valid.ToString().ToLower());
             returnSB.AppendLine(" my_trailer_placement: " + my_trailer_placement.ToString());
             returnSB.AppendLine(" my_slave_trailer_placements: " + my_slave_trailer_placements.ToString());
+            for (int i = 0; i < my_slave_trailer_placement_entries.Count; i++)
+                returnSB.AppendLine(" my_slave_trailer_placements[" + i + "]: " + my_slave_trailer_placement_entries[i].ToString());
             returnSB.AppendLine(" my_trailer_attached: " + my_trailer_attached.ToString().ToLower());
             returnSB.AppendLine(" my_trailer_used: " + my_trailer_used.ToString().ToLower());
             returnSB.AppendLine(" assigned_trailer: " + assigned_trailer);
@@ -420,6 +438,8 @@ namespace TS_SE_Tool.Save.Items
             returnSB.AppendLine(" truck_placement: " + truck_placement.ToString());
             returnSB.AppendLine(" trailer_placement: " + trailer_placement.ToString());
             returnSB.AppendLine(" slave_trailer_placements: " + slave_trailer_placements.ToString());
+            for (int i = 0; i < slave_trailer_placement_entries.Count; i++)
+                returnSB.AppendLine(" slave_trailer_placements[" + i + "]: " + slave_trailer_placement_entries[i].ToString());
             returnSB.AppendLine(" schedule_transfer_to_hq: " + schedule_transfer_to_hq.ToString().ToLower());
             returnSB.AppendLine(" flags: " + flags.ToString());
             returnSB.AppendLine(" gas_pump_money_debt: " + gas_pump_money_debt.ToString());

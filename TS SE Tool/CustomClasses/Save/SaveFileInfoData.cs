@@ -188,7 +188,8 @@ namespace TS_SE_Tool
 
                     default:
                         {
-                            unsortedDataDictionary.Add(tagLine, dataLine);
+                            // Repeated tags must not abort loading
+                            unsortedDataDictionary[tagLine] = dataLine;
                             break;
                         }
                 }

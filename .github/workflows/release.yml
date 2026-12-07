@@ -34,6 +34,12 @@ jobs:
           "tag=$tag" >> $env:GITHUB_OUTPUT
           "version=$($tag -replace '^v', '')" >> $env:GITHUB_OUTPUT
 
+          # The update check compares against AssemblyInfo; a mismatched tag makes every install re-download forever
+          $asmVersion = (Select-String -Path "TS SE Tool/Properties/AssemblyInfo.cs" -Pattern 'AssemblyVersion\("([0-9.]+)"\)').Matches[0].Groups[1].Value
+          if ($asmVersion -ne ($tag -replace '^v', '')) {
+            throw "AssemblyInfo version $asmVersion does not match tag $tag. Bump AssemblyInfo.cs before tagging."
+          }
+
       - name: Download runtime assets
         shell: pwsh
         run: |

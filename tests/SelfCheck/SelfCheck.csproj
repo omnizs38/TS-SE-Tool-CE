@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <PlatformTarget>x64</PlatformTarget>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>disable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\TS SE Tool\TS SE Tool.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="..\..\TS SE Tool\SII_Decrypt.dll" CopyToOutputDirectory="PreserveNewest" Link="SII_Decrypt.dll" />
+  </ItemGroup>
+
+</Project>

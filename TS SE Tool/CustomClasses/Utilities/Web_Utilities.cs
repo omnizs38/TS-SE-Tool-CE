@@ -120,26 +120,24 @@ namespace TS_SE_Tool.Utilities
 
         internal bool? CheckNewVersionStatus(string[] _NewVersion)
         {
-            bool? betterVersion = false;
+            bool? betterVersion = null;
 
-            string[] newArr = _NewVersion[0].Split(new char[] { '.' });
-            string[] currArr = AssemblyData.AssemblyVersion.Split(new char[] { '.' });
+            // Release tags are free-form ("v1.0"), so compare parsed versions instead of byte-by-byte
+            Version remote = ParseVersion(_NewVersion[0]), local = ParseVersion(AssemblyData.AssemblyVersion);
 
-            for (byte i = 0; i < newArr.Length; i++)
-            {
-                if (byte.Parse(newArr[i]) > byte.Parse(currArr[i]))
-                {
-                    betterVersion = true;
-                    break;
-                }
-                else if (byte.Parse(newArr[i]) < byte.Parse(currArr[i]))
-                {
-                    betterVersion = null;
-                    break;
-                }
-            }
+            if (remote != null && local != null)
+                betterVersion = remote > local;
 
             return betterVersion;
+        }
+
+        // "0.4.1" and "0.4.1.0" are the same release; System.Version treats the missing part as -1
+        private static Version ParseVersion(string _input)
+        {
+            if (!Version.TryParse(_input, out Version parsed))
+                return null;
+
+            return new Version(parsed.Major, parsed.Minor, Math.Max(parsed.Build, 0), Math.Max(parsed.Revision, 0));
         }
         //
         private static void SetTimer(Control _control)

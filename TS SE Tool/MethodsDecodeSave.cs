@@ -52,6 +52,14 @@ namespace TS_SE_Tool
                 return null;
             }
 
+            if (FileDataB.Length == 0)
+            {
+                IO_Utilities.LogWriter("Empty save file: " + _savefile_path);
+                UpdateStatusBarMessage.ShowStatusMessage(SMStatus.Error, "error_file_not_decoded");
+                FileDecoded = false;
+                return null;
+            }
+
             int MemFileFrm = -1;
             nuint buff = (nuint)FileDataB.Length;
 
@@ -67,7 +75,7 @@ namespace TS_SE_Tool
                     {
                         FileDecoded = true;
                         string BigS = Encoding.UTF8.GetString(FileDataB);
-                        return BigS.Split(new string[] { "\r\n" }, StringSplitOptions.None);
+                        return BigS.Split(new string[] { "\r\n", "\n" }, StringSplitOptions.None);
                     }
                 case 2:
                     // "SIIDEC_RESULT_FORMAT_ENCRYPTED";
@@ -100,7 +108,7 @@ namespace TS_SE_Tool
 
                             FileDecoded = true;
                             string BigS = Encoding.UTF8.GetString(newFileData);
-                            return BigS.Split(new string[] { "\r\n" }, StringSplitOptions.None);
+                            return BigS.Split(new string[] { "\r\n", "\n" }, StringSplitOptions.None);
 
                         }
 
@@ -139,7 +147,7 @@ namespace TS_SE_Tool
 
                             FileDecoded = true;
                             string BigS = Encoding.UTF8.GetString(newFileData);
-                            return BigS.Split(new string[] { "\r\n" }, StringSplitOptions.None);
+                            return BigS.Split(new string[] { "\r\n", "\n" }, StringSplitOptions.None);
                         }
                         return null;
                     }

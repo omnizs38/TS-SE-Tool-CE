@@ -248,6 +248,10 @@ namespace TS_SE_Tool
         {
             bool SameHash = false;
 
+            // A failed download leaves no file; report a hash mismatch instead of throwing
+            if (!File.Exists(_filepath))
+                return false;
+
             using (var hash = SHA512.Create())
             {
                 using (var stream = File.OpenRead(_filepath))
@@ -342,7 +346,10 @@ namespace TS_SE_Tool
                         request.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(from, to);
 
                         using HttpResponseMessage response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false);
-                        response.EnsureSuccessStatusCode();
+
+                        // A proxy that ignores Range answers 200 with the whole file; concatenating six of those corrupts the archive
+                        if (response.StatusCode != HttpStatusCode.PartialContent)
+                            throw new HttpRequestException("Server ignored the range request");
 
                         using Stream input = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
                         using FileStream output = new FileStream(partFile, FileMode.Create, FileAccess.Write, FileShare.None, 128 * 1024);

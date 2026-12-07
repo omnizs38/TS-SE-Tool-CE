@@ -66,8 +66,13 @@ namespace TS_SE_Tool
 
                 foreach (string line in File.ReadAllLines(Directory.GetCurrentDirectory() + @"\config.cfg"))
                 {
-                    string tag = line.Split(new char[] { '=' })[0], 
-                        data = line.Split(new char[] { '=' })[1];
+                    string[] pair = line.Split(new char[] { '=' }, 2);
+
+                    // Skip blank or comment lines instead of resetting the whole config
+                    if (pair.Length < 2)
+                        continue;
+
+                    string tag = pair[0], data = pair[1];
 
                     switch (tag)
                     {
@@ -107,7 +112,7 @@ namespace TS_SE_Tool
 
                         case "TimeMultiplier":
                             {
-                                TimeMultiplier = short.Parse(data);
+                                TimeMultiplier = double.Parse(data, CultureInfo.InvariantCulture);
 
                                 if (TimeMultiplier > 7.0)
                                 {
@@ -185,8 +190,6 @@ namespace TS_SE_Tool
                     }
                 }
 
-                CustomPaths = CustomPaths.OrderBy(x => x.Value).ToDictionary(x => x.Key, x => x.Value);
-
             }
             catch
             {
@@ -207,8 +210,15 @@ namespace TS_SE_Tool
 
                     foreach (PropertyInfo property in properties)
                     {
-                        if(!ExcludeList.Contains(property.Name))                        
-                            writer.WriteLine(property.Name + "=" + property.GetValue(this).ToString());
+                        if (!ExcludeList.Contains(property.Name))
+                        {
+                            object value = property.GetValue(this);
+
+                            // Doubles must not depend on the user's decimal separator
+                            string text = value is double d ? d.ToString(CultureInfo.InvariantCulture) : value.ToString();
+
+                            writer.WriteLine(property.Name + "=" + text);
+                        }
                     }
 
                     //LastUpdateCheck

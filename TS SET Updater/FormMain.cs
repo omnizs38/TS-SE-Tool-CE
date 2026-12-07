@@ -26,12 +26,17 @@ namespace TS_SET_Updater
         {
             InitializeComponent();
 
-            if(args.Length > 0)
+            if (args.Length >= 3)
             {
                 updateStatus = bool.Parse(args[0]);
                 FileHashold = args[1];
-                if(updateStatus)
-                    ProcessID = int.Parse(args[2]);
+                ProcessID = int.Parse(args[2]);
+            }
+            else if (args.Length == 1 && File.Exists(args[0]))
+            {
+                // Manual release: updater.exe <zip> writes fileData.txt next to the archive
+                updateStatus = false;
+                FileHashold = args[0];
             }
             else
             {
@@ -55,12 +60,24 @@ namespace TS_SET_Updater
 
         private async void Updater()
         {
-            Process tsset = Process.GetProcessById(ProcessID);
-            string SourceFileName = tsset.MainModule.FileName;
+            // The editor may already be gone by the time the updater starts; centering and waiting are optional
+            string SourceFileName = Path.Combine(Directory.GetCurrentDirectory(), "TS SE Tool.exe");
 
+            try
+            {
+                Process tsset = Process.GetProcessById(ProcessID);
+                SourceFileName = tsset.MainModule.FileName;
 
-            this.Text = "Updater Waiting for " + Path.GetFileName(SourceFileName) + " exit";
-            tsset.WaitForExit();
+                this.Text = "Updater Waiting for " + Path.GetFileName(SourceFileName) + " exit";
+                tsset.WaitForExit();
+            }
+            catch
+            {
+                // Updating in place is fine when the process object is unavailable
+            }
+
+            if (!File.Exists(SourceFileName))
+                SourceFileName = Path.Combine(Directory.GetCurrentDirectory(), "TS SE Tool.exe");
             this.Text = "Updater";
             this.WindowState = FormWindowState.Normal;
 
@@ -78,9 +95,23 @@ namespace TS_SET_Updater
 
                     labelStatus.Text = "Extracting update files.";
                     progressBar1.Visible = true;
-                    await Task.Run(() => ExtractZipFile(updFilePath, extractPath));
 
-                    labelStatus.Text = "All files extracted.";
+                    bool extracted = true;
+
+                    try
+                    {
+                        await Task.Run(() => ExtractZipFile(updFilePath, extractPath));
+                    }
+                    catch (Exception ex)
+                    {
+                        // Locked file, no permission, disk full: keep the archive so the update can be retried
+                        extracted = false;
+                        MessageBox.Show("Could not extract the update: " + ex.Message + Environment.NewLine + Environment.NewLine +
+                            "Close the editor and try again, or unpack " + Path.GetFileName(updFilePath) + " manually.",
+                            "Update failed");
+                    }
+
+                    labelStatus.Text = extracted ? "All files extracted." : "Extraction failed.";
                     progressBar1.Visible = false;
 
                     this.Size = new Size(300, 130);
@@ -88,10 +119,10 @@ namespace TS_SET_Updater
                     try
                     {   
                         if(File.Exists(SourceFileName)) // SourceFileName
-                        {
                             Process.Start(SourceFileName); // SourceFileName
+
+                        if (extracted)
                             File.Delete(updFilePath);
-                        }                            
                     }
                     catch
                     {

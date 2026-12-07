@@ -450,10 +450,15 @@ namespace TS_SE_Tool.Save.Items
                     do
                     {
                         line++;
+
+                        // Truncated or malformed file: stop at EOF instead of running off the array
+                        if (line >= _input.Length)
+                            break;
+
                         workLine = _input[line];
                         Data.Add(workLine);
 
-                    } while (!_input[line].StartsWith("}"));
+                    } while (!workLine.StartsWith("}"));
 
                     RawBlocks[nameless] = Data;
 

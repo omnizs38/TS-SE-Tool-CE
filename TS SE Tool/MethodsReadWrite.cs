@@ -228,9 +228,17 @@ namespace TS_SE_Tool
             imgpaths = new string[] { @"img\UI\globe.png", @"img\UI\github.png", @"img\UI\PDF.png", @"img\UI\YouTube.png", @"img\UI\pSettings.png", @"img\UI\cogwheel.png",
                                     @"img\UI\quit.png", @"img\UI\info.png", @"img\UI\download.png", @"img\UI\question.png", @"img\UI\networkCloud.png", @"img\UI\reload.png", @"img\UI\edit.png"};
 
-            for(int i = 0; i < imgpaths.Length; i++)
+            for (int i = 0; i < imgpaths.Length; i++)
             {
-                ProgUIImgsDict.Add(imgNames[i], Bitmap.FromFile(imgpaths[i]));
+                // Resource folders ship with releases; a missing or locked file must not kill startup
+                try
+                {
+                    ProgUIImgsDict.Add(imgNames[i], Bitmap.FromFile(imgpaths[i]));
+                }
+                catch (Exception ex)
+                {
+                    IO_Utilities.LogWriter("Could not load " + imgpaths[i] + ": " + ex.Message);
+                }
             }
 
             MemoryStream ms = new MemoryStream();
@@ -929,7 +937,7 @@ namespace TS_SE_Tool
         }
 
         //button_save_file
-        private void NewWrireSaveFile()
+        private bool NewWrireSaveFile()
         {
             string SiiSavePath = SavefilePath + @"\game.sii";
 
@@ -939,6 +947,7 @@ namespace TS_SE_Tool
             {
                 UpdateStatusBarMessage.ShowStatusMessage(SMStatus.Error, "error_file_was_modified");
                 IO_Utilities.LogWriter("Save game was modified - reload file to prevent progress loss");
+                return false;
             }
             else
             {
@@ -958,10 +967,23 @@ namespace TS_SE_Tool
 
                 PrintAddedJobs();
 
-                //Write
-                using (StreamWriter writer = new StreamWriter(SiiSavePath, false))
+                //Write to a temp file first: PrintOut can throw and the original save must survive it
+                try
                 {
-                    writer.Write(SiiNunitData.PrintOut(0));
+                    string saveText = SiiNunitData.PrintOut(0);
+
+                    File.WriteAllText(SiiSavePath + ".new", saveText);
+                    File.Replace(SiiSavePath + ".new", SiiSavePath, null);
+                }
+                catch (Exception ex)
+                {
+                    IO_Utilities.ErrorLogWriter("Writing save failed: " + ex.Message + Environment.NewLine + ex.StackTrace);
+                    UpdateStatusBarMessage.ShowStatusMessage(SMStatus.Error, "error_could_not_write_to_file", SiiSavePath);
+
+                    if (File.Exists(SiiSavePath + ".new"))
+                        File.Delete(SiiSavePath + ".new");
+
+                    return false;
                 }
 
                 UpdateStatusBarMessage.ShowStatusMessage(SMStatus.Info, "message_file_saved");
@@ -974,6 +996,8 @@ namespace TS_SE_Tool
 
             GC.Collect();
             GC.WaitForPendingFinalizers();
+
+            return true;
         }
 
         private void GetTranslationFiles()
@@ -993,16 +1017,40 @@ namespace TS_SE_Tool
 
                     if (File.Exists(lngfile))
                     {
-                        langTag = File.ReadAllLines(lngfile, Encoding.UTF8)[0].Split(new char[] { '[', ']' })[1];
+                        // A malformed translation folder must be skipped, not crash startup
+                        try
+                        {
+                            string[] lngLines = File.ReadAllLines(lngfile, Encoding.UTF8);
 
-                        //check
-                        Regex rgx = new Regex(@"^[a-zA-Z]{2}-[a-zA-Z]{2}$");
+                            if (lngLines.Length == 0)
+                                continue;
 
-                        if (!rgx.IsMatch(langTag))
+                            langTag = lngLines[0].Split(new char[] { '[', ']' })[1];
+
+                            //check
+                            Regex rgx = new Regex(@"^[a-zA-Z]{2}-[a-zA-Z]{2}$");
+
+                            if (!rgx.IsMatch(langTag))
+                                continue;
+                            //
+                        }
+                        catch
+                        {
+                            IO_Utilities.LogWriter("Skipped translation folder " + folder);
                             continue;
-                        //
+                        }
 
-                        CultureInfo ci = new CultureInfo(langTag, false);
+                        CultureInfo ci;
+
+                        try
+                        {
+                            ci = new CultureInfo(langTag, false);
+                        }
+                        catch
+                        {
+                            IO_Utilities.LogWriter("Skipped unknown culture " + langTag);
+                            continue;
+                        }
 
                         char[] a = ci.NativeName.ToCharArray();
                         a[0] = char.ToUpper(a[0]);

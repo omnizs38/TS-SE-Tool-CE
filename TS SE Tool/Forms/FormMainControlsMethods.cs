@@ -338,10 +338,13 @@ namespace TS_SE_Tool
             File.Copy(SiiSavePath, SavefilePath + @"\game_backup.sii", true);
 
             //Write
-            NewWrireSaveFile();
-
-            buttonMainDecryptSave.Enabled = true;
-            MessageBox.Show("File saved", "Saving", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            if (NewWrireSaveFile())
+            {
+                buttonMainDecryptSave.Enabled = true;
+                MessageBox.Show("File saved", "Saving", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            else
+                MessageBox.Show("The save file was not written. See the status bar and error log.", "Saving failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
 
         //Profile and Saves groupbox
@@ -581,6 +584,10 @@ namespace TS_SE_Tool
 
         private void comboBoxPrevProfiles_SelectedIndexChanged(object sender, EventArgs e)
         {
+            // Fires with -1 when the list is emptied (game switched, no profiles) and the array is shorter than the list
+            if (comboBoxPrevProfiles.SelectedIndex < 0 || comboBoxPrevProfiles.SelectedIndex >= Globals.ProfilesPaths.Length)
+                return;
+
             if (!Directory.Exists(Globals.ProfilesPaths[comboBoxPrevProfiles.SelectedIndex]))            
                 return;            
 
@@ -918,6 +925,10 @@ namespace TS_SE_Tool
 
                     if (combDT.Rows.Count > 0)
                         isFoundSaves = true;
+
+                    // Folders without game.sii/info.sii were skipped above, so the array must match the visible rows
+                    if (isFoundSaves)
+                        Globals.SavesHex = combDT.Rows.Cast<DataRow>().Select(r => (string)r[0]).ToArray();
 
                     if (isFoundSaves)
                     {

@@ -359,10 +359,11 @@ namespace TS_SE_Tool
             {
                 chunks = company.Split(new char[] { '.' });
 
-                string cityname = chunks[3], companyname = chunks[2];
+                // Modded saves can contain short names like company.volatile.x
+                if (chunks.Length < 4)
+                    continue;
 
-                if (cityname == null)
-                    continue;                
+                string cityname = chunks[3], companyname = chunks[2];
 
                 //Add City to List from companies list
                 if (CitiesList.Where(x => x.CityName == cityname).Count() == 0)
@@ -409,6 +410,10 @@ namespace TS_SE_Tool
             int cityid = 0;
             foreach (string city in SiiNunitData.Economy.visited_cities)
             {
+                // Older/modded saves may carry fewer counts than cities
+                if (cityid >= SiiNunitData.Economy.visited_cities_count.Count)
+                    break;
+
                 VisitedCities.Add(new VisitedCity(city, SiiNunitData.Economy.visited_cities_count[cityid], true));
                 cityid++;
             }
