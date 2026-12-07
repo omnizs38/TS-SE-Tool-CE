@@ -29,7 +29,7 @@ jobs:
           if ($env:GITHUB_REF_TYPE -eq 'tag') {
             $tag = $env:GITHUB_REF_NAME
           } else {
-            $tag = 'v0.4.0.0'
+            $tag = (git describe --tags --abbrev=0)
           }
           "tag=$tag" >> $env:GITHUB_OUTPUT
           "version=$($tag -replace '^v', '')" >> $env:GITHUB_OUTPUT
