@@ -29,7 +29,8 @@ namespace TS_SE_Tool
             string[] lines = _text.Split(new string[] { "\r\n", "\n" }, StringSplitOptions.None);
 
             // Editors may save plaintext with a UTF-8 BOM; the game ignores it, the parser should too.
-            if (lines.Length > 0 && lines[0].StartsWith("\uFEFF"))
+            // Ordinal: culture-sensitive comparison treats BOM as ignorable and would strip the first real char.
+            if (lines.Length > 0 && lines[0].Length > 0 && lines[0][0] == '\uFEFF')
                 lines[0] = lines[0].Substring(1);
 
             return lines;
@@ -69,6 +70,16 @@ namespace TS_SE_Tool
                 UpdateStatusBarMessage.ShowStatusMessage(SMStatus.Error, "error_file_not_decoded");
                 FileDecoded = false;
                 return null;
+            }
+
+            // Repair saves written by the broken BOM check in 0.4.2.0: its first character ("S") was dropped.
+            if (FileDataB.Length > 7 && Encoding.ASCII.GetString(FileDataB, 0, 7) == "iiNunit")
+            {
+                byte[] repaired = new byte[FileDataB.Length + 1];
+                repaired[0] = (byte)'S';
+                Array.Copy(FileDataB, 0, repaired, 1, FileDataB.Length);
+                FileDataB = repaired;
+                IO_Utilities.LogWriter("Repaired save missing leading 'S': " + _savefile_path);
             }
 
             int MemFileFrm = -1;

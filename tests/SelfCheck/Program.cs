@@ -102,6 +102,7 @@ static class SelfCheck
 
             RunHexConversions();
             RunColorCases();
+            RunSaveLineCases();
             RunExplicitTextCases();
             RunVersionComparison();
         }
@@ -228,6 +229,21 @@ static class SelfCheck
             object shortHex = ctorText.Invoke(new object[] { "16777215" });
             Check(shortHex != null, "SCS_Color accepts short hex");
         }, "SCS_Color short hex");
+    }
+
+    static void RunSaveLineCases()
+    {
+        var method = typeof(TS_SE_Tool.FormMain).GetMethod("SplitSaveLines",
+            System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic);
+
+        Check(method != null, "SplitSaveLines found");
+        if (method == null) return;
+
+        var lines = (string[])method.Invoke(null, new object[] { "SiiNunit\r\n{\r\n" });
+        Check(lines[0] == "SiiNunit", "first line is not stripped", lines[0]);
+
+        lines = (string[])method.Invoke(null, new object[] { "\uFEFFSiiNunit\r\n{\r\n" });
+        Check(lines[0] == "SiiNunit", "UTF-8 BOM is stripped", lines[0]);
     }
 
     static void RunExplicitTextCases()
