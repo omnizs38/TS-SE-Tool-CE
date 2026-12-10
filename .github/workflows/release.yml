@@ -48,6 +48,8 @@ jobs:
           $expected = "92A04BC86FEBBFEF44F3EB3866119591B7C117CCEBC97A219FEC6745CAD14B1B"
           if ((Get-FileHash assets.zip -Algorithm SHA256).Hash -ne $expected) { throw "Runtime assets hash mismatch" }
           Expand-Archive assets.zip -DestinationPath assets -Force
+          Expand-Archive "runtime/gameref-cache.zip" -DestinationPath assets -Force
+          Get-ChildItem "assets/gameref" -Recurse -Filter *.sdf -ErrorAction SilentlyContinue | Remove-Item -Force
           if (-not (Get-ChildItem "assets/gameref" -Recurse -Filter *.db -ErrorAction SilentlyContinue)) {
             throw "Runtime assets contain no gameref/*.db caches; generate them before releasing."
           }
@@ -69,7 +71,8 @@ jobs:
           New-Item -ItemType Directory -Force $stage | Out-Null
           Copy-Item "TS SE Tool/bin/Release/*" $stage -Recurse -Force
           Get-ChildItem $stage -Recurse -Filter *.pdb | Remove-Item -Force
-          Remove-Item "$stage/runtimes" -Recurse -Force -ErrorAction SilentlyContinue
+          Remove-Item "$stage/runtimes","$stage/win-x64","$stage/img","$stage/lang","$stage/gameref" -Recurse -Force -ErrorAction SilentlyContinue
+          Remove-Item "$stage/config.cfg","$stage/errorlog.log","$stage/log.log" -Force -ErrorAction SilentlyContinue
           New-Item -ItemType Directory -Force "$stage/runtimes/win-x64/native" | Out-Null
           Copy-Item "TS SE Tool/bin/Release/runtimes/win-x64/native/*" "$stage/runtimes/win-x64/native" -Force
           foreach ($d in 'img','lang','gameref') { Copy-Item "assets/$d" $stage -Recurse -Force }

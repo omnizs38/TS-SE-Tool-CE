@@ -60,7 +60,8 @@ dotnet build "TS SE Tool.sln" -c Release
 
 1. Поднимите `AssemblyVersion` в `TS SE Tool/Properties/AssemblyInfo.cs`, чтобы она совпала с новым тегом.
 2. Соберите `Release` и подготовьте папку дистрибутива (`TS SE Tool.exe`, DLL, `updater\`,
-   `img\`, `lang\`, `gameref\`). В `gameref\cache\<game>\` должны быть `*.db`; старые `.sdf` не читаются.
+   `img\`, `lang\`, `gameref\`). Распакуйте `runtime/gameref-cache.zip` поверх `gameref\`, чтобы
+   появились `gameref\cache\<game>\*.db`; старые `.sdf` не читаются.
 3. Упакуйте её в `TS.SE.Tool.<версия>.zip`.
 4. Сгенерируйте файл ленты рядом с архивом: `updater.exe path\to\TS.SE.Tool.<версия>.zip`
    — появится `fileData.txt` с именем файла и его SHA-512.
