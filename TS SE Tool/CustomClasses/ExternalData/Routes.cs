@@ -14,6 +14,7 @@
    limitations under the License.
 */
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 namespace TS_SE_Tool
@@ -51,7 +52,7 @@ namespace TS_SE_Tool
 
                 if (CityToCityRouteBiDirectional.Count > 0)
                 {
-                    CityToCityRouteBiDirectional = CityToCityRouteBiDirectional.OrderBy(x => x[4]).ToList();
+                    CityToCityRouteBiDirectional = CityToCityRouteBiDirectional.OrderBy(x => int.Parse(x[4], CultureInfo.InvariantCulture)).ToList();
 
                     string[] CityToCityRouteBiDirectionalShortest = CityToCityRouteBiDirectional.First();
 
@@ -112,7 +113,7 @@ namespace TS_SE_Tool
                     }
 
                     // Filter routes
-                    SearchResults = SearchResults.OrderBy(x => x[4]).ToList();
+                    SearchResults = SearchResults.OrderBy(x => int.Parse(x[4], CultureInfo.InvariantCulture)).ToList();
 
                     if (SearchResults.Count > 0)
                         return SearchResults.First();
@@ -143,8 +144,8 @@ namespace TS_SE_Tool
                         {
                             List<string[]> transitToEnd = RoutesList.FindAll(x => x[0] == _transit && x[2] == _end);
 
-                            string[] shortestSTT = startToTransit.OrderBy(x => x[4]).ToList().First();
-                            string[] shartestTTE = transitToEnd.OrderBy(x => x[4]).ToList().First();
+                            string[] shortestSTT = startToTransit.OrderBy(x => int.Parse(x[4], CultureInfo.InvariantCulture)).ToList().First();
+                            string[] shartestTTE = transitToEnd.OrderBy(x => int.Parse(x[4], CultureInfo.InvariantCulture)).ToList().First();
 
                             return new string[] { _starting_city, _starting_company, _destination_city, _destination_company,
                                                 (int.Parse(shortestSTT[4]) + int.Parse(shartestTTE[4])).ToString(),

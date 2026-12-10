@@ -1490,6 +1490,14 @@ namespace TS_SE_Tool
                 UnitsCount = int.Parse(TrailerDefDTs.Rows[comboBoxFreightMarketTrailerDef.SelectedIndex]["UnitsCount"].ToString());
                 //Company truck for QJ
                 List<CompanyTruck> CompanyTruckType = CompanyTruckListDB.Where(x => x.Type == CargoType).ToList();
+
+                if (CompanyTruckType.Count == 0)
+                {
+                    MessageBox.Show("No company truck is available for this cargo type in the current save.",
+                        "Freight market", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
                 TruckName = CompanyTruckType[RandomValue.Next(CompanyTruckType.Count())].TruckName;
 
                 //True Distance
@@ -1517,6 +1525,19 @@ namespace TS_SE_Tool
 
                 //Add Job data to program storage
                 string companyNameJob = "company.volatile." + SourceCompany + "." + SourceCity;
+
+                if (!JobEditing && AddedJobsDictionary.TryGetValue(companyNameJob, out List<JobAdded> existingJobs)
+                    && SiiNunitData.SiiNitems.TryGetValue(companyNameJob, out dynamic companyBlock))
+                {
+                    int slots = ((Save.Items.Company)companyBlock).job_offer.Count;
+
+                    if (existingJobs.Count >= slots)
+                    {
+                        MessageBox.Show("This company has no free job slots. Pick another source company.",
+                            "Freight market", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        return;
+                    }
+                }
 
                 if (!JobEditing)
                 {

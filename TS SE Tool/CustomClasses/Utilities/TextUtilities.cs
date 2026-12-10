@@ -113,11 +113,19 @@ namespace TS_SE_Tool.Utilities
         {
             try
             {
-                // Only quoted values lose their quotes; unquoted ones like trailer.scs_box must stay as they are
+                // Only quoted values lose their quotes; unquoted ones like trailer.scs_box must stay as they are.
+                // Quoted values also contain \xNN escapes, so decode them back to real characters.
                 if (_input != null && _input.Length >= 2 && _input.StartsWith("\"") && _input.EndsWith("\""))
-                    return _input.Substring(1, _input.Length - 2);
-                else
-                    return _input;
+                {
+                    string inner = _input.Substring(1, _input.Length - 2);
+                    if (inner == "")
+                        return "";
+
+                    string decoded = FromUtfHexToString(inner);
+                    return decoded ?? inner;
+                }
+
+                return _input;
             }
             catch
             {
@@ -132,24 +140,19 @@ namespace TS_SE_Tool.Utilities
 
         public static string StringToByteArrayStringFull(string _input)
         {
-            string output = "";
+            StringBuilder output = new StringBuilder();
 
-            foreach(char x in _input)
+            // Encode the whole string once so surrogate pairs stay one UTF-8 sequence.
+            // Quotes and backslashes must be escaped or they change the SII value.
+            foreach (byte xByte in Encoding.UTF8.GetBytes(_input))
             {
-                byte[] testBytes = Encoding.UTF8.GetBytes(new char[] { x });
-
-                if (testBytes.Length == 1)
-                {
-                    output += x;
-                }
+                if (xByte >= 0x20 && xByte <= 0x7e && xByte != '"' && xByte != '\\')
+                    output.Append((char)xByte);
                 else
-                {
-                    foreach (byte xByte in testBytes)                    
-                        output += "\\x" + xByte.ToString("x");                    
-                }
+                    output.Append("\\x").Append(xByte.ToString("x2"));
             }
 
-            return output;
+            return output.ToString();
         }
 
         internal static string CapitalizeWord(string _input)

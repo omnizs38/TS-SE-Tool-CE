@@ -28,9 +28,13 @@ namespace TS_SET_Updater
 
             if (args.Length >= 3)
             {
-                updateStatus = bool.Parse(args[0]);
+                if (!bool.TryParse(args[0], out updateStatus) || !int.TryParse(args[2], out ProcessID))
+                {
+                    Application.Exit();
+                    return;
+                }
+
                 FileHashold = args[1];
-                ProcessID = int.Parse(args[2]);
             }
             else if (args.Length == 1 && File.Exists(args[0]))
             {
@@ -69,7 +73,7 @@ namespace TS_SET_Updater
                 SourceFileName = tsset.MainModule.FileName;
 
                 this.Text = "Updater Waiting for " + Path.GetFileName(SourceFileName) + " exit";
-                tsset.WaitForExit();
+                tsset.WaitForExit(60000);
             }
             catch
             {
@@ -118,8 +122,8 @@ namespace TS_SET_Updater
 
                     try
                     {   
-                        if(File.Exists(SourceFileName)) // SourceFileName
-                            Process.Start(SourceFileName); // SourceFileName
+                        if (extracted && File.Exists(SourceFileName))
+                            Process.Start(SourceFileName);
 
                         if (extracted)
                             File.Delete(updFilePath);
@@ -153,7 +157,7 @@ namespace TS_SET_Updater
 
         private void Report(object sender, ZipProgress zipProgress)
         {
-            int persentagComplete = zipProgress.Processed / zipProgress.Total * 100;
+            int persentagComplete = zipProgress.Total > 0 ? zipProgress.Processed * 100 / zipProgress.Total : 0;
 
             progressBar1.Value = persentagComplete;
         }
@@ -163,15 +167,11 @@ namespace TS_SET_Updater
             _progress = new Progress<ZipProgress>();
             _progress.ProgressChanged += Report;
 
-            Stream zipReadingStream = File.OpenRead(_zipPath);
-            if (zipReadingStream != null)
+            using (Stream zipReadingStream = File.OpenRead(_zipPath))
+            using (ZipArchive zip = new ZipArchive(zipReadingStream))
             {
-                ZipArchive zip = new ZipArchive(zipReadingStream);
                 zip.ExtractToDirectory(_extractPath, _progress, true);
-                zipReadingStream.Close();
             }
-            else
-                MessageBox.Show("zipReadingStream null");
         }
 
         private bool checkFileHash(string _filepath, string _hashtocompare)
@@ -195,6 +195,7 @@ namespace TS_SET_Updater
 
         private void createDatafile(string _filepath)
         {
+            _filepath = Path.GetFullPath(_filepath);
             string FileName = Path.GetFileName(_filepath).Replace(' ','.');// "";
             string FullPath = Path.GetDirectoryName(_filepath);
             string HashData = "";

@@ -54,44 +54,4 @@ namespace TS_SE_Tool
         }
         */
     }
-
-    #region Equality
-
-    class TrailerDefinitionComparer : IEqualityComparer<TrailerDefinition>
-    {
-        public bool Equals(TrailerDefinition obj1, TrailerDefinition obj2)
-        {
-            if (Object.ReferenceEquals(obj1, null) || Object.ReferenceEquals(obj2, null))
-                return false;
-
-            if (ReferenceEquals(obj1, obj2)) return true;
-
-            return Equals2(obj1, obj2);
-        }
-
-        public bool Equals2(TrailerDefinition obj1, TrailerDefinition obj2)
-        {
-            if (obj1 == null && obj2 == null) return true;
-
-            return obj1.DefName == obj2.DefName && obj1.CargoType == obj2.CargoType && obj1.UnitsCount == obj2.UnitsCount;
-        }
-
-        public int GetHashCode(TrailerDefinition obj)
-        {
-            if (Object.ReferenceEquals(obj, null)) return 0;
-
-            unchecked
-            {
-                var hashCode = 13;
-                var myStrHashCode = !string.IsNullOrEmpty(obj.DefName) ? obj.DefName.GetHashCode() : 0;
-                hashCode = (hashCode * 397) ^ myStrHashCode;
-
-                hashCode = hashCode * Tuple.Create(obj.CargoType, obj.UnitsCount
-                    //, obj.Volume, obj.CargoWeight
-                    ).GetHashCode();
-                return hashCode;
-            }
-        }
-    }
-    #endregion    
 }

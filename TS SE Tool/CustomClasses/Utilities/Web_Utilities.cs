@@ -172,7 +172,7 @@ namespace TS_SE_Tool.Utilities
             {
                 WebRequest lWebRequest = base.GetWebRequest(uri);
                 lWebRequest.Timeout = Timeout * 1000;
-                ((HttpWebRequest)lWebRequest).ReadWriteTimeout = Timeout;
+                ((HttpWebRequest)lWebRequest).ReadWriteTimeout = Timeout * 1000;
 
                 return lWebRequest;
             }

@@ -50,7 +50,9 @@ namespace TS_SET_Updater
                 count++;
                 string fileDestinationPath = Path.GetFullPath(Path.Combine(destinationDirectoryFullPath, entry.FullName));
 
-                if (!fileDestinationPath.StartsWith(destinationDirectoryFullPath, StringComparison.OrdinalIgnoreCase))
+                string destinationPrefix = destinationDirectoryFullPath.TrimEnd(Path.DirectorySeparatorChar) + Path.DirectorySeparatorChar;
+
+                if (!fileDestinationPath.StartsWith(destinationPrefix, StringComparison.OrdinalIgnoreCase))
                     throw new IOException("File is extracting to outside of the folder specified.");
 
                 var zipProgress = new ZipProgress(source.Entries.Count, count, entry.FullName);

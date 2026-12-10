@@ -116,7 +116,10 @@ namespace TS_SE_Tool.Utilities
                 {
                     ZipArchiveEntry entry = archive.GetEntry(_tmpFile);
 
-                    entry.ExtractToFile(_extractPath + "\\" + _tmpFile);
+                    if (entry == null)
+                        continue;
+
+                    entry.ExtractToFile(_extractPath + "\\" + _tmpFile, true);
                 }
             }
         }

@@ -6,7 +6,6 @@ using System.Threading.Tasks;
 
 using TS_SE_Tool.Utilities;
 using TS_SE_Tool.Save.DataFormat;
-using TS_SE_Tool.CustomClasses.Global;
 
 namespace TS_SE_Tool.Save.Items
 {

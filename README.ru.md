@@ -58,12 +58,13 @@ dotnet build "TS SE Tool.sln" -c Release
 
 ### Публикация релиза
 
-1. Соберите `Release` и подготовьте папку дистрибутива (`TS SE Tool.exe`, DLL, `updater\`,
-   `img\`, `lang\`, `gameref\`).
-2. Упакуйте её в `TS.SE.Tool.<версия>.zip`.
-3. Сгенерируйте файл ленты рядом с архивом: `updater.exe path\to\TS.SE.Tool.<версия>.zip`
+1. Поднимите `AssemblyVersion` в `TS SE Tool/Properties/AssemblyInfo.cs`, чтобы она совпала с новым тегом.
+2. Соберите `Release` и подготовьте папку дистрибутива (`TS SE Tool.exe`, DLL, `updater\`,
+   `img\`, `lang\`, `gameref\`). В `gameref\cache\<game>\` должны быть `*.db`; старые `.sdf` не читаются.
+3. Упакуйте её в `TS.SE.Tool.<версия>.zip`.
+4. Сгенерируйте файл ленты рядом с архивом: `updater.exe path\to\TS.SE.Tool.<версия>.zip`
    — появится `fileData.txt` с именем файла и его SHA-512.
-4. Создайте релиз на GitHub с тегом, совпадающим с версией, и прикрепите **оба** файла:
+5. Создайте релиз на GitHub с тегом, совпадающим с версией, и прикрепите **оба** файла:
    `fileData.txt` и `.zip`. Программа сама найдёт `releases/latest/download/fileData.txt`.
 
 В репозитории только исходный код; `img`, `lang` и `gameref` поставляются с релизами.

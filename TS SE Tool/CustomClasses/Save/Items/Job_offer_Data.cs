@@ -12,7 +12,7 @@ namespace TS_SE_Tool.Save.Items
 
         internal uint? expiration_time { get; set; } = null;
 
-        internal int? urgency { get; set; } = 0;
+        internal uint? urgency { get; set; } = 0;
 
         internal int shortest_distance_km { get; set; } = 0;
 
@@ -77,7 +77,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "urgency":
                             {
-                                urgency = dataLine == "nil" ? (int?)null : int.Parse(dataLine);
+                                urgency = dataLine == "nil" ? (uint?)null : uint.Parse(dataLine);
                                 break;
                             }
 

@@ -277,12 +277,20 @@ namespace TS_SE_Tool
                             existingDirList.Add(Utilities.TextUtilities.FromHexToString(Path.GetFileName(dir)));
                         }
 
-                        if (NewProfileName != InitialName && existingDirList.Contains(NewProfileName))
+                        if (NewProfileName == "")
+                        {
+                            MessageBox.Show("Profile name cannot be empty.");
+                        }
+                        else if (NewProfileName == InitialName)
+                        {
+                            MessageBox.Show("This is already the profile name.");
+                        }
+                        else if (existingDirList.Contains(NewProfileName))
                         {
                             // Copying into an existing profile would overwrite it and the cleanup would delete it
                             MessageBox.Show("A profile with this name already exists. Choose another name.");
                         }
-                        else if (NewProfileName != InitialName || existingDirList.Contains(NewProfileName))
+                        else
                         {
                             try
                             {
@@ -299,8 +307,7 @@ namespace TS_SE_Tool
                                 progress = 3;
 
                                 //Decode profile.sii
-                                FormMain tF = new FormMain();
-                                string[] profileFile = tF.NewDecodeFile(NewFolderPath + "\\profile.sii");
+                                string[] profileFile = ParentForm.NewDecodeFile(NewFolderPath + "\\profile.sii");
                                 progress = 4;
 
                                 SaveFileProfileData ProfileData = new SaveFileProfileData();
@@ -365,15 +372,20 @@ namespace TS_SE_Tool
                                         break;
                                     case 8:
                                         MessageBox.Show("Deleting old profile failed. Keeping both versions. Delete old profile manually.");
-                                        ZipFile.ExtractToDirectory(InitialPath + ".zip", InitialPath);
-                                        File.Delete(InitialPath + ".zip");
+                                        if (File.Exists(InitialPath + ".zip"))
+                                        {
+                                            ZipFile.ExtractToDirectory(InitialPath + ".zip", InitialPath, true);
+                                            File.Delete(InitialPath + ".zip");
+                                        }
                                         break;
                                     delete:
-                                        Directory.Delete(NewFolderPath, true);
+                                        if (NewFolderPath != InitialPath && Directory.Exists(NewFolderPath))
+                                            Directory.Delete(NewFolderPath, true);
                                         break;
                                     default:
                                         MessageBox.Show("Unexpected error. Deleting new Profile.");
-                                        Directory.Delete(NewFolderPath, true);
+                                        if (NewFolderPath != InitialPath && Directory.Exists(NewFolderPath))
+                                            Directory.Delete(NewFolderPath, true);
                                         break;
                                 }
                             }

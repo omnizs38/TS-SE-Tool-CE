@@ -251,7 +251,8 @@ namespace TS_SE_Tool
                     tmpTruckType = "U";
 
                     //Garage
-                    tmpGarageName = GaragesList.Find(x => x.Vehicles.Contains(truckNameless)).GarageNameTranslated;
+                    Garages truckGarage = GaragesList.Find(x => x.Vehicles.Contains(truckNameless));
+                    tmpGarageName = truckGarage != null ? truckGarage.GarageNameTranslated : "null";
                 }
                 else
                     tmpTruckType = "Q";
@@ -285,7 +286,9 @@ namespace TS_SE_Tool
 
                 if (tmpGrg != null)
                 {
-                    tmpDriverName = tmpGrg.Drivers[tmpGrg.Vehicles.IndexOf(truckNameless)];
+                    int truckIndex = tmpGrg.Vehicles.IndexOf(truckNameless);
+                    if (truckIndex >= 0 && truckIndex < tmpGrg.Drivers.Count)
+                        tmpDriverName = tmpGrg.Drivers[truckIndex];
                 }
                 else
                 {

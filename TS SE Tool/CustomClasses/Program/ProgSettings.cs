@@ -74,6 +74,8 @@ namespace TS_SE_Tool
 
                     string tag = pair[0], data = pair[1];
 
+                    try
+                    {
                     switch (tag)
                     {
                         case "ProgramVersion":
@@ -188,13 +190,17 @@ namespace TS_SE_Tool
                                 break;
                             }
                     }
+                    }
+                    catch (Exception ex)
+                    {
+                        IO_Utilities.LogWriter("Config value ignored: " + tag + "=" + data + " (" + ex.Message + ")");
+                    }
                 }
 
             }
             catch
             {
-                IO_Utilities.LogWriter("Config.cfg file not found or have wrong format. Restoring default");
-                WriteConfigToFile();
+                IO_Utilities.LogWriter("Config.cfg file not found; using defaults");
             }
         }
 

@@ -22,7 +22,7 @@ namespace TS_SE_Tool.Save.Items
 
         internal bool discovered { get; set; } = false;
 
-        internal int? reserved_trailer_slot { get; set; } = null;
+        internal uint? reserved_trailer_slot { get; set; } = null;
 
 
         internal Company()
@@ -111,7 +111,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "reserved_trailer_slot":
                             {
-                                reserved_trailer_slot = dataLine == "nil" ? (int?)null : int.Parse(dataLine);
+                                reserved_trailer_slot = dataLine == "nil" ? (uint?)null : uint.Parse(dataLine);
                                 break;
                             }
 

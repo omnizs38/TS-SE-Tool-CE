@@ -188,7 +188,7 @@ namespace TS_SE_Tool
         {
             get
             {
-                return (!string.IsNullOrEmpty(ud15_SomeUserData) ? "\"" + ud11_CurrentTruck + "\"" : "\"\"");
+                return (!string.IsNullOrEmpty(ud11_CurrentTruck) ? "\"" + ud11_CurrentTruck + "\"" : "\"\"");
             }
             set
             {

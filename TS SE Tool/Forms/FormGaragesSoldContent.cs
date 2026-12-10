@@ -240,19 +240,27 @@ namespace TS_SE_Tool
 
             if (checked_nodes.Count() != 0)
             {
-                foreach (Garages tempG in MainForm.GaragesList)
+                foreach (TreeNode checkedNode in checked_nodes)
                 {
-                    if (tempG.GarageStatus != 0)
+                    string driverNL = checkedNode.Name;
+
+                    foreach (Garages tempG in MainForm.GaragesList)
                     {
-                        for (int i = 0; i < tempG.Drivers.Count; i++)
-                        {
-                            if (tempG.Drivers[i] == null)
-                            {
-                                string driverNL = checked_nodes[0].Name;
-                                tempG.Drivers[i] = driverNL;
-                                MainForm.extraDrivers[MainForm.extraDrivers.FindIndex(x => x == driverNL)] = null;
-                            }
-                        }
+                        if (tempG.GarageStatus == 0)
+                            continue;
+
+                        int slot = tempG.Drivers.IndexOf(null);
+
+                        if (slot < 0)
+                            continue;
+
+                        tempG.Drivers[slot] = driverNL;
+
+                        int extraIndex = MainForm.extraDrivers.FindIndex(x => x == driverNL);
+                        if (extraIndex >= 0)
+                            MainForm.extraDrivers[extraIndex] = null;
+
+                        break;
                     }
                 }
 
@@ -293,7 +301,9 @@ namespace TS_SE_Tool
                                     string truckNL = checked_nodes[0].Name;
                                     tempG.Vehicles[i] = truckNL;
 
-                                    MainForm.extraVehicles[MainForm.extraVehicles.FindIndex(x => x == truckNL)] = null;
+                                    int extraIndex = MainForm.extraVehicles.FindIndex(x => x == truckNL);
+                                    if (extraIndex >= 0)
+                                        MainForm.extraVehicles[extraIndex] = null;
 
                                     checked_nodes.RemoveAt(0);
                                     if (checked_nodes.Count == 0)

@@ -21,7 +21,7 @@ namespace TS_SE_Tool.Save.Items
         internal int planned_distance_km { get; set; } = 0;
         internal int ferry_time { get; set; } = 0;
         internal int ferry_price { get; set; } = 0;
-        internal int? urgency { get; set; } = 0;
+        internal uint? urgency { get; set; } = 0;
 
         internal string special { get; set; } = "";
 
@@ -120,7 +120,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "urgency":
                             {
-                                urgency = dataLine == "nil" ? (int?)null : int.Parse(dataLine);
+                                urgency = dataLine == "nil" ? (uint?)null : uint.Parse(dataLine);
                                 break;
                             }
 

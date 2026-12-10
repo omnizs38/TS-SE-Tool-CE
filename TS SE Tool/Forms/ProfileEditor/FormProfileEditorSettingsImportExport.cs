@@ -502,13 +502,16 @@ namespace TS_SE_Tool
                     
                     if (ProfileType == "steam" && checkBoxConfig.Checked)
                     {
-                        File.Move(tmpInitialPath + @"\config.cfg", InitialPath + @"\config.cfg");
+                        File.Move(tmpInitialPath + @"\config.cfg", InitialPath + @"\config.cfg", true);
                     }
                     
                     //Message
                     MessageBox.Show("Files was imported.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
-                catch { }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Import failed: " + ex.Message, "Settings import", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
 
                 //Reset Zip toggle
                 checkBoxChooseFileOption.Checked = false;
@@ -553,26 +556,28 @@ namespace TS_SE_Tool
                         {
                             if (Path.GetFileName(file) == "config.cfg")
                             {
-                                File.Copy(file, InitialPath + "\\" + Path.GetFileName(file));
+                                File.Copy(file, InitialPath + "\\" + Path.GetFileName(file), true);
                             }
                             else
                             {
                                 string tmpPath = MyDocumentsSteamFolderPath + Path.GetFileName(InitialPath) + "\\";
-                                File.Copy(file, tmpPath + Path.GetFileName(file));
+                                File.Copy(file, tmpPath + Path.GetFileName(file), true);
                             }
                         }
                     }
                     else
                         foreach (string file in tmpFileList)
                         {
-                            File.Copy(file, InitialPath + "\\" + Path.GetFileName(file));
+                            File.Copy(file, InitialPath + "\\" + Path.GetFileName(file), true);
                         }
 
                     //Message
                     MessageBox.Show("Files was exported.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
-                catch
-                { }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Export failed: " + ex.Message, "Settings export", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
 
                 //Reset Profiles list
                 listBoxProfileList.ClearSelected();
@@ -621,7 +626,10 @@ namespace TS_SE_Tool
                     if (dr == DialogResult.Yes)
                         TS_SE_Tool.Utilities.IO_Utilities.OpenInShell(Directory.GetParent(zipFilePath).FullName);
                 }
-                catch { }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("ZIP creation failed: " + ex.Message, "Settings export", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
             }
             else if (listBoxProfileList.SelectedIndex != -1 && !checkBoxChooseFileOption.Checked) //Profiles
             {
@@ -640,13 +648,16 @@ namespace TS_SE_Tool
                     foreach (string path in exportPath)
                         foreach (string file in tmpFileList)
                         {
-                            File.Copy(file, path + "\\" + Path.GetFileName(file));
+                            File.Copy(file, path + "\\" + Path.GetFileName(file), true);
                         }
 
                     //Message
                     MessageBox.Show("Files was exported.", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 }
-                catch { }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Export failed: " + ex.Message, "Settings export", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
             }
 
             //unselect

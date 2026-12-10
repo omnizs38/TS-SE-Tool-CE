@@ -242,13 +242,25 @@ namespace TS_SE_Tool
             }
 
             MemoryStream ms = new MemoryStream();
-            ImageFromDDS(@"img\service_ico.dds").Save(ms, ImageFormat.Png);
-            RepairImg = Image.FromStream(ms);
+            using (Bitmap serviceIcon = ImageFromDDS(@"img\service_ico.dds"))
+            {
+                if (serviceIcon != null)
+                {
+                    serviceIcon.Save(ms, ImageFormat.Png);
+                    RepairImg = Image.FromStream(ms);
+                }
+            }
             ms.Dispose();
 
             ms = new MemoryStream();
-            ImageFromDDS(@"img\gas_ico.dds").Save(ms, ImageFormat.Png);
-            RefuelImg = Image.FromStream(ms);
+            using (Bitmap gasIcon = ImageFromDDS(@"img\gas_ico.dds"))
+            {
+                if (gasIcon != null)
+                {
+                    gasIcon.Save(ms, ImageFormat.Png);
+                    RefuelImg = Image.FromStream(ms);
+                }
+            }
             ms.Dispose();
 
             imgpaths = new string[] { @"img\" + GameType + @"\adr_1.dds", @"img\" + GameType + @"\adr_2.dds", @"img\" + GameType + @"\adr_3.dds", @"img\" + GameType + @"\adr_4.dds", @"img\" + GameType + @"\adr_6.dds", @"img\" + GameType + @"\adr_8.dds" };
@@ -265,8 +277,11 @@ namespace TS_SE_Tool
                     y = 8;
                 ms = new MemoryStream();
                 Bitmap temp = ImageFromDDS(imgpaths[i]);
-                temp.Clone(new Rectangle(9, y, 46, 46), temp.PixelFormat).Save(ms, ImageFormat.Png);
-                SkillImgSBG[i] = Image.FromStream(ms);
+                if (temp != null)
+                {
+                    temp.Clone(new Rectangle(9, y, 46, 46), temp.PixelFormat).Save(ms, ImageFormat.Png);
+                    SkillImgSBG[i] = Image.FromStream(ms);
+                }
                 ms.Dispose();
             }
 
@@ -384,18 +399,23 @@ namespace TS_SE_Tool
         {
             Bitmap bitmap = null;
 
-            if (File.Exists(_path))
+            if (!File.Exists(_path))
+                return bitmap;
+
+            try
             {
                 S16.Drawing.DDSImage asd;
                 using (FileStream fsimage = new FileStream(_path, FileMode.Open))
                     asd = new S16.Drawing.DDSImage(fsimage);
 
                 bitmap = asd.BitmapImage;
-
-                return bitmap;
             }
-            else
-                return bitmap;
+            catch (Exception ex)
+            {
+                IO_Utilities.LogWriter("Could not load " + _path + ": " + ex.Message);
+            }
+
+            return bitmap;
         }
 
         //Save new language strings
@@ -584,6 +604,13 @@ namespace TS_SE_Tool
 
         private void LoadSaveFile()
         {
+            if (comboBoxSaves.SelectedIndex < 0 || comboBoxSaves.SelectedIndex >= Globals.SavesHex.Length)
+            {
+                ToggleMainControlsAccess(true);
+                buttonMainWriteSave.Enabled = false;
+                return;
+            }
+
             SetDefaultValues(false);
             ClearFormControls(true);
 
@@ -612,7 +639,13 @@ namespace TS_SE_Tool
             if (File.Exists(SiiSavePath))
                 CreateDatabase(dbPath);
             else
+            {
+                IO_Utilities.LogWriter("File does not exist in " + SavefilePath);
+                UpdateStatusBarMessage.ShowStatusMessage(SMStatus.Error, "error_could_not_find_file");
+                ToggleMainControlsAccess(true);
+                buttonMainWriteSave.Enabled = false;
                 return;
+            }
 
             //Profile Info
             if (!File.Exists(SiiProfilePath))
@@ -861,7 +894,21 @@ namespace TS_SE_Tool
 
         void worker_RunWorkerCompleted(object sender, RunWorkerCompletedEventArgs e)
         {
-            if (SiiNunitData.UnidentifiedBlocks.Count > 0)
+            if (e.Error != null)
+            {
+                Exception error = e.Error.InnerException ?? e.Error;
+
+                IO_Utilities.ErrorLogWriter("Preparing save failed: " + error.Message + Environment.NewLine + error.StackTrace);
+                UpdateStatusBarMessage.ShowStatusMessage(SMStatus.Error, "error_file_not_decoded");
+
+                SiiNunitData = null;
+                ToggleMainControlsAccess(true);
+                buttonMainDecryptSave.Enabled = true;
+                buttonMainWriteSave.Enabled = false;
+                return;
+            }
+
+            if (SiiNunitData != null && SiiNunitData.UnidentifiedBlocks.Count > 0)
             {
                 MessageBox.Show("Some of the blocks in save file was not recognized and it may affect Program behavior." + Environment.NewLine + Environment.NewLine +
                     "Please report it at " + Utilities.Web_Utilities.External.linkMailDeveloper + Environment.NewLine + Environment.NewLine +

@@ -32,7 +32,7 @@ namespace TS_SE_Tool.Save.Items
 
         internal bool is_trailer_loaded { get; set; } = false;
 
-        internal int? online_job_id { get; set; } = null;
+        internal ulong? online_job_id { get; set; } = null;
 
         internal string online_job_trailer_model { get; set; } = "";
 
@@ -51,7 +51,7 @@ namespace TS_SE_Tool.Save.Items
         internal int planned_distance_km { get; set; } = 0;
         internal int ferry_time { get; set; } = 0;
         internal int ferry_price { get; set; } = 0;
-        internal int urgency { get; set; } = 0;
+        internal uint? urgency { get; set; } = 0;
 
         internal string special { get; set; } = "";
 
@@ -183,7 +183,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "online_job_id":
                             {
-                                online_job_id = dataLine == "nil" ? (int?)null : int.Parse(dataLine);
+                                online_job_id = dataLine == "nil" ? (ulong?)null : ulong.Parse(dataLine);
                                 break;
                             }
 
@@ -261,7 +261,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "urgency":
                             {
-                                urgency = int.Parse(dataLine);
+                                urgency = dataLine == "nil" ? (uint?)null : uint.Parse(dataLine);
                                 break;
                             }
 
@@ -349,7 +349,7 @@ namespace TS_SE_Tool.Save.Items
             returnSB.AppendLine(" ferry_time: " + ferry_time.ToString());
             returnSB.AppendLine(" ferry_price: " + ferry_price.ToString());
 
-            returnSB.AppendLine(" urgency: " + urgency.ToString());
+            returnSB.AppendLine(" urgency: " + (urgency == null ? "nil" : urgency.ToString()));
 
             returnSB.AppendLine(" special: " + special);
 

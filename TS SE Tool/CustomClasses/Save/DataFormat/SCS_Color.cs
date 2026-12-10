@@ -44,7 +44,7 @@ namespace TS_SE_Tool.Save.DataFormat
                     outColorS = "nil";
                 else
                 {
-                    Byte[] bytes = new Byte[] { color.R, color.G, color.B, 255 };
+                    Byte[] bytes = new Byte[] { color.R, color.G, color.B, color.A };
                     uint temp = BitConverter.ToUInt32(bytes, 0);
 
                     outColorS = temp.ToString();

@@ -96,7 +96,13 @@ namespace TS_SE_Tool.Utilities
         {
             try
             {
-                using (StreamWriter writer = new StreamWriter(Directory.GetCurrentDirectory() + @"\errorlog.log", true))
+                string logPath = Directory.GetCurrentDirectory() + @"\errorlog.log";
+
+                // Do not let a broken save fill the disk with diagnostics.
+                if (File.Exists(logPath) && new FileInfo(logPath).Length > 10 * 1024 * 1024)
+                    return;
+
+                using (StreamWriter writer = new StreamWriter(logPath, true))
                 {
                     writer.WriteLine(AssemblyData.AssemblyProduct + " - " + AssemblyData.AssemblyVersion);
                     writer.WriteLine(DateTime.Now + "\r\n" + _error + "\r\n");

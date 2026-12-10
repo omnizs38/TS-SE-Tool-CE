@@ -44,6 +44,8 @@ namespace TS_SE_Tool
         {
             InitializeComponent();
 
+            buttonOK.Click += new EventHandler(this.buttonOK_Click);
+
             MainForm.HelpTranslateFormMethod(this);
 
             labelTSSE.Text = Utilities.AssemblyData.AssemblyProduct;
@@ -155,6 +157,7 @@ namespace TS_SE_Tool
 
                 linkLabelNewVersion.Text = "Checking ";
 
+                buttonOK.Enabled = false;
                 buttonOK.Text = "Checking for updates";
 
                 NewVersion = await Task.Run(() => Web_Utilities.External.CheckNewVersionAvailability(linkLabelNewVersion));
@@ -197,13 +200,14 @@ namespace TS_SE_Tool
                     SetLinkLabelNewVersionvisual(visualStatus.bad);
                 }
 
-                //Update time whaen checking for updates
-                MainForm.ProgSettingsV.LastUpdateCheck = DateTime.Now;
+                // Remember the check only when the feed actually answered.
+                if (NewVersion != null && NewVersion[0] != "" && NewVersion[1] != "")
+                    MainForm.ProgSettingsV.LastUpdateCheck = DateTime.Now;
             }
             else
                 tableLayoutPanel2.RowStyles[3] = new RowStyle(SizeType.Absolute, 0F);
 
-            buttonOK.Click += new EventHandler(buttonOK_Click);
+            buttonOK.Enabled = true;
             buttonOK.Text = "OK";
         }
 

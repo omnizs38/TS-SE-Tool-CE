@@ -57,12 +57,13 @@ with one click.
 
 ### Publishing a release
 
-1. Build `Release` and prepare the distribution folder (`TS SE Tool.exe`, DLLs, `updater\`, `img\`,
-   `lang\`, `gameref\`).
-2. Pack it as `TS.SE.Tool.<version>.zip`.
-3. Generate the feed file next to the archive: `updater.exe path\to\TS.SE.Tool.<version>.zip`
+1. Bump `AssemblyVersion` in `TS SE Tool/Properties/AssemblyInfo.cs` so it matches the new tag.
+2. Build `Release` and prepare the distribution folder (`TS SE Tool.exe`, DLLs, `updater\`, `img\`,
+   `lang\`, `gameref\`). `gameref\cache\<game>\*.db` must be present; the old `.sdf` files are not read.
+3. Pack it as `TS.SE.Tool.<version>.zip`.
+4. Generate the feed file next to the archive: `updater.exe path\to\TS.SE.Tool.<version>.zip`
    — this creates `fileData.txt` with the file name and its SHA-512.
-4. Create a GitHub release whose tag matches the version and attach **both** `fileData.txt` and the
+5. Create a GitHub release whose tag matches the version and attach **both** `fileData.txt` and the
    `.zip` as assets. The app resolves `releases/latest/download/fileData.txt` automatically.
 
 The repository contains source code only; `img`, `lang` and `gameref` are distributed with releases.

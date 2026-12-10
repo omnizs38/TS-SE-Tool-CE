@@ -24,6 +24,17 @@ namespace TS_SE_Tool
 {
     public partial class FormMain
     {
+        private static string[] SplitSaveLines(string _text)
+        {
+            string[] lines = _text.Split(new string[] { "\r\n", "\n" }, StringSplitOptions.None);
+
+            // Editors may save plaintext with a UTF-8 BOM; the game ignores it, the parser should too.
+            if (lines.Length > 0 && lines[0].StartsWith("\uFEFF"))
+                lines[0] = lines[0].Substring(1);
+
+            return lines;
+        }
+
         public unsafe string[] NewDecodeFile(string _savefile_path)
         {
             return NewDecodeFile(_savefile_path, true);
@@ -75,7 +86,7 @@ namespace TS_SE_Tool
                     {
                         FileDecoded = true;
                         string BigS = Encoding.UTF8.GetString(FileDataB);
-                        return BigS.Split(new string[] { "\r\n", "\n" }, StringSplitOptions.None);
+                        return SplitSaveLines(BigS);
                     }
                 case 2:
                     // "SIIDEC_RESULT_FORMAT_ENCRYPTED";
@@ -108,7 +119,7 @@ namespace TS_SE_Tool
 
                             FileDecoded = true;
                             string BigS = Encoding.UTF8.GetString(newFileData);
-                            return BigS.Split(new string[] { "\r\n", "\n" }, StringSplitOptions.None);
+                            return SplitSaveLines(BigS);
 
                         }
 
@@ -147,7 +158,7 @@ namespace TS_SE_Tool
 
                             FileDecoded = true;
                             string BigS = Encoding.UTF8.GetString(newFileData);
-                            return BigS.Split(new string[] { "\r\n", "\n" }, StringSplitOptions.None);
+                            return SplitSaveLines(BigS);
                         }
                         return null;
                     }
@@ -177,31 +188,5 @@ namespace TS_SE_Tool
         [DllImport(@"SII_Decrypt.dll", EntryPoint = "DecodeMemory")]
         public static extern unsafe Int32 SIIDecodeMemory(byte* InputMS, nuint InputMSSize, byte* OutputMS, nuint* OutputMSSize);
 
-        private string SIIresultDecode (int inputR)
-        {
-            switch (inputR)
-            {
-                case -1:
-                    return "SIIDEC_RESULT_GENERIC_ERROR";
-                case 0:
-                    return "SIIDEC_RESULT_SUCCESS";
-                case 1:
-                    return "SIIDEC_RESULT_FORMAT_PLAINTEXT";
-                case 2:
-                    return "SIIDEC_RESULT_FORMAT_ENCRYPTED";
-                case 3:
-                    return "SIIDEC_RESULT_FORMAT_BINARY";
-                case 4:
-                    return "SIIDEC_RESULT_FORMAT_3NK";
-                case 10:
-                    return "SIIDEC_RESULT_FORMAT_UNKNOWN";
-                case 11:
-                    return "SIIDEC_RESULT_TOO_FEW_DATA";
-                case 12:
-                    return "SIIDEC_RESULT_BUFFER_TOO_SMALL";
-                default:
-                    return "UNEXPECTED_ERROR";
-            }
-        }
     }
 }

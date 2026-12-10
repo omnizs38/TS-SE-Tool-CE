@@ -153,6 +153,7 @@ namespace TS_SE_Tool
         private void buttonSave_Click(object sender, EventArgs e)
         {
             MainForm.ProgSettingsV.CustomPaths = new Dictionary<string, List<string>>(CustomPathsArr);
+            MainForm.ProgSettingsV.WriteConfigToFile();
             CustomPathChanged = false;
             buttonSave.Enabled = false;
         }

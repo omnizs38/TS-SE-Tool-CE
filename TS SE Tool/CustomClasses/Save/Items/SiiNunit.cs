@@ -430,8 +430,7 @@ namespace TS_SE_Tool.Save.Items
                             UnidentifiedBlocks.Add(nameless);
                             SiiNitems.Add(nameless, new Unidentified(tmpNewBlockLines));
 
-                            Utilities.IO_Utilities.ErrorLogWriter("Save | New Data block | " + tagLine + Environment.NewLine + 
-                                string.Join(Environment.NewLine, tmpNewBlockLines));
+                            Utilities.IO_Utilities.ErrorLogWriter("Save | New Data block | " + tagLine + " | " + nameless);
 
                             break;
                         }
@@ -466,6 +465,11 @@ namespace TS_SE_Tool.Save.Items
                 }
                 //===
             }
+        }
+
+        private bool HasBlock(string _nameless)
+        {
+            return !string.IsNullOrEmpty(_nameless) && _nameless != "null" && SiiNitems.ContainsKey(_nameless);
         }
 
         internal string PrintOut(uint _version)
@@ -509,7 +513,7 @@ namespace TS_SE_Tool.Save.Items
 
                 tmpAccList.InsertRange(0, Trailer.accessories);
 
-                if (Trailer.slave_trailer != "null")
+                if (HasBlock(Trailer.slave_trailer))
                 {
                     trailerNameless = Trailer.slave_trailer;
                     goto trStart;
@@ -542,13 +546,13 @@ namespace TS_SE_Tool.Save.Items
 
             //=== Current job
 
-            if (Player.current_job != "null")
+            if (HasBlock(Player.current_job))
             {
                 Player_Job Player_Job = SiiNitems[Player.current_job];
 
                 returnSB.AppendLine(Player_Job.PrintOut(0, Player.current_job));
 
-                if (Player_Job.company_truck != "null")
+                if (HasBlock(Player_Job.company_truck))
                 {
                     Vehicle Vehicle = SiiNitems[Player_Job.company_truck];
 
@@ -560,7 +564,7 @@ namespace TS_SE_Tool.Save.Items
                     }
                 }
 
-                if (Player_Job.company_trailer != "null")
+                if (HasBlock(Player_Job.company_trailer))
                 {
                     string trailerNameless = Player_Job.company_trailer;
 
@@ -572,7 +576,7 @@ namespace TS_SE_Tool.Save.Items
 
                     tmpAccList.InsertRange(0, Trailer.accessories);
 
-                    if (Trailer.slave_trailer != "null")
+                    if (HasBlock(Trailer.slave_trailer))
                     {
                         trailerNameless = Trailer.slave_trailer;
                         goto trStart;
@@ -594,13 +598,13 @@ namespace TS_SE_Tool.Save.Items
 
             //=== Selected job
 
-            if (Player.selected_job != "null")
+            if (HasBlock(Player.selected_job))
             {
                 Job_Info Job_Info = SiiNitems[Player.selected_job];
 
                 returnSB.AppendLine(Job_Info.PrintOut(0, Player.selected_job));
 
-                if (Job_Info.special != null)
+                if (HasBlock(Job_Info.special))
                 {
                     returnSB.AppendLine(SiiNitems[Job_Info.special].PrintOut(0, Job_Info.special));
                 }
@@ -692,87 +696,102 @@ namespace TS_SE_Tool.Save.Items
 
                 returnSB.AppendLine(Garage.PrintOut(0, item));
 
-                Profit_log Profit_log = SiiNitems[Garage.profit_log];
-
-                returnSB.AppendLine(Profit_log.PrintOut(0, Garage.profit_log));
-
-                foreach (string item2 in Profit_log.stats_data.Where(x => x != null && x != "null"))
+                if (HasBlock(Garage.profit_log))
                 {
-                    returnSB.AppendLine(SiiNitems[item2].PrintOut(0, item2));
+                    Profit_log Profit_log = SiiNitems[Garage.profit_log];
+
+                    returnSB.AppendLine(Profit_log.PrintOut(0, Garage.profit_log));
+
+                    foreach (string item2 in Profit_log.stats_data.Where(x => x != null && x != "null"))
+                    {
+                        returnSB.AppendLine(SiiNitems[item2].PrintOut(0, item2));
+                    }
                 }
             }
 
             //=== Game Progress
 
-            Game_Progress Game_Progress = SiiNitems[Economy.game_progress];
+            if (HasBlock(Economy.game_progress))
+            {
+                Game_Progress Game_Progress = SiiNitems[Economy.game_progress];
 
-            returnSB.AppendLine(Game_Progress.PrintOut(0, Economy.game_progress));
+                returnSB.AppendLine(Game_Progress.PrintOut(0, Economy.game_progress));
 
-            //---
+                //---
 
-            Transport_Data Transport_Data = SiiNitems[Game_Progress.generic_transports];
+                if (HasBlock(Game_Progress.generic_transports))
+                    returnSB.AppendLine(SiiNitems[Game_Progress.generic_transports].PrintOut(0, Game_Progress.generic_transports));
 
-            returnSB.AppendLine(Transport_Data.PrintOut(0, Game_Progress.generic_transports));
+                //---
 
-            //---
+                if (HasBlock(Game_Progress.undamaged_transports))
+                    returnSB.AppendLine(SiiNitems[Game_Progress.undamaged_transports].PrintOut(0, Game_Progress.undamaged_transports));
 
-            Transport_Data = SiiNitems[Game_Progress.undamaged_transports];
+                //---
 
-            returnSB.AppendLine(Transport_Data.PrintOut(0, Game_Progress.undamaged_transports));
-
-            //---
-
-            Transport_Data = SiiNitems[Game_Progress.clean_transports];
-
-            returnSB.AppendLine(Transport_Data.PrintOut(0, Game_Progress.clean_transports));
+                if (HasBlock(Game_Progress.clean_transports))
+                    returnSB.AppendLine(SiiNitems[Game_Progress.clean_transports].PrintOut(0, Game_Progress.clean_transports));
+            }
 
             //=== Economy event Queue
 
-            returnSB.AppendLine(Economy_event_Queue.PrintOut(0, Economy.event_queue));
-
-            foreach (string item in Economy_event_Queue.data.Where(x => x != null && x != "null"))
+            if (HasBlock(Economy.event_queue))
             {
-                returnSB.AppendLine(SiiNitems[item].PrintOut(0, item));
+                returnSB.AppendLine(Economy_event_Queue.PrintOut(0, Economy.event_queue));
+
+                foreach (string item in Economy_event_Queue.data.Where(x => x != null && x != "null"))
+                {
+                    returnSB.AppendLine(SiiNitems[item].PrintOut(0, item));
+                }
             }
 
             //=== Mail Control
 
-            Mail_Ctrl Mail_Ctrl = SiiNitems[Economy.mail_ctrl];
-
-            returnSB.AppendLine(Mail_Ctrl.PrintOut(0, Economy.mail_ctrl));
-
-            foreach (string item in Mail_Ctrl.inbox.Where(x => x != null && x != "null"))
+            if (HasBlock(Economy.mail_ctrl))
             {
-                returnSB.AppendLine(SiiNitems[item].PrintOut(0, item));
+                Mail_Ctrl Mail_Ctrl = SiiNitems[Economy.mail_ctrl];
+
+                returnSB.AppendLine(Mail_Ctrl.PrintOut(0, Economy.mail_ctrl));
+
+                foreach (string item in Mail_Ctrl.inbox.Where(x => x != null && x != "null"))
+                {
+                    returnSB.AppendLine(SiiNitems[item].PrintOut(0, item));
+                }
             }
 
             //=== Oversize offer
 
-            Oversize_offer_Ctrl Oversize_offer_Ctrl = SiiNitems[Economy.oversize_offer_ctrl];
-
-            returnSB.AppendLine(Oversize_offer_Ctrl.PrintOut(0, Economy.oversize_offer_ctrl));
-
-            foreach (string item in Oversize_offer_Ctrl.route_offers.Where(x => x != null && x != "null"))
+            if (HasBlock(Economy.oversize_offer_ctrl))
             {
-                Oversize_Route_offers Oversize_Route_offers = SiiNitems[item];
+                Oversize_offer_Ctrl Oversize_offer_Ctrl = SiiNitems[Economy.oversize_offer_ctrl];
 
-                returnSB.AppendLine(Oversize_Route_offers.PrintOut(0, item));
+                returnSB.AppendLine(Oversize_offer_Ctrl.PrintOut(0, Economy.oversize_offer_ctrl));
 
-                foreach (string item2 in Oversize_Route_offers.offers.Where(x => x != null && x != "null"))
+                foreach (string item in Oversize_offer_Ctrl.route_offers.Where(x => x != null && x != "null"))
                 {
-                    returnSB.AppendLine(SiiNitems[item2].PrintOut(0, item2));
+                    Oversize_Route_offers Oversize_Route_offers = SiiNitems[item];
+
+                    returnSB.AppendLine(Oversize_Route_offers.PrintOut(0, item));
+
+                    foreach (string item2 in Oversize_Route_offers.offers.Where(x => x != null && x != "null"))
+                    {
+                        returnSB.AppendLine(SiiNitems[item2].PrintOut(0, item2));
+                    }
                 }
             }
 
             //=== Delivery log
 
-            Delivery_log Delivery_log = SiiNitems[Economy.delivery_log];
-
-            returnSB.AppendLine(Delivery_log.PrintOut(0, Economy.delivery_log));
-
-            foreach (string item in Delivery_log.entries.Where(x => x != null && x != "null"))
+            if (HasBlock(Economy.delivery_log))
             {
-                returnSB.AppendLine(SiiNitems[item].PrintOut(0, item));
+                Delivery_log Delivery_log = SiiNitems[Economy.delivery_log];
+
+                returnSB.AppendLine(Delivery_log.PrintOut(0, Economy.delivery_log));
+
+                foreach (string item in Delivery_log.entries.Where(x => x != null && x != "null"))
+                {
+                    returnSB.AppendLine(SiiNitems[item].PrintOut(0, item));
+                }
             }
 
             //=== Ferry log
@@ -808,7 +827,7 @@ namespace TS_SE_Tool.Save.Items
 
             //=== Special job
 
-            if (Economy.stored_special_job != "null")
+            if (HasBlock(Economy.stored_special_job))
             {
                 Oversize_Job_save Oversize_Job_save = SiiNitems[Economy.stored_special_job];
 
@@ -827,7 +846,8 @@ namespace TS_SE_Tool.Save.Items
 
             //=== Police Control
 
-            returnSB.AppendLine(SiiNitems[Economy.police_ctrl].PrintOut(0, Economy.police_ctrl));
+            if (HasBlock(Economy.police_ctrl))
+                returnSB.AppendLine(SiiNitems[Economy.police_ctrl].PrintOut(0, Economy.police_ctrl));
 
             //=== GPS
 
@@ -868,27 +888,28 @@ namespace TS_SE_Tool.Save.Items
 
                 //
 
-                string jobNameless = Driver_AI.driver_job;
-
-                returnSB.AppendLine(SiiNitems[jobNameless].PrintOut(0, jobNameless));
+                if (HasBlock(Driver_AI.driver_job))
+                    returnSB.AppendLine(SiiNitems[Driver_AI.driver_job].PrintOut(0, Driver_AI.driver_job));
 
                 //
 
-                string logNameless = Driver_AI.profit_log;
-
-                Profit_log Profit_log = SiiNitems[logNameless];
-
-                returnSB.AppendLine(Profit_log.PrintOut(0, logNameless));
-
-                foreach (string statNameless in Profit_log.stats_data.Where(x => x != null && x != "null"))
+                if (HasBlock(Driver_AI.profit_log))
                 {
-                    returnSB.AppendLine(SiiNitems[statNameless].PrintOut(0, statNameless));
+                    Profit_log Profit_log = SiiNitems[Driver_AI.profit_log];
+
+                    returnSB.AppendLine(Profit_log.PrintOut(0, Driver_AI.profit_log));
+
+                    foreach (string statNameless in Profit_log.stats_data.Where(x => x != null && x != "null"))
+                    {
+                        returnSB.AppendLine(SiiNitems[statNameless].PrintOut(0, statNameless));
+                    }
                 }
             }
 
             //=== Registry
 
-            returnSB.AppendLine(SiiNitems[Economy.registry].PrintOut(0, Economy.registry));
+            if (HasBlock(Economy.registry))
+                returnSB.AppendLine(SiiNitems[Economy.registry].PrintOut(0, Economy.registry));
 
             //=== Bus stops
 
@@ -899,18 +920,23 @@ namespace TS_SE_Tool.Save.Items
 
             //=== Bus job Log
 
-            Bus_job_Log Bus_job_Log = SiiNitems[Economy.bus_job_log];
-
-            returnSB.AppendLine(Bus_job_Log.PrintOut(0, Economy.bus_job_log));
-
-            foreach (string item in Bus_job_Log.entries.Where(x => x != null && x != "null"))
+            if (HasBlock(Economy.bus_job_log))
             {
-                returnSB.AppendLine(SiiNitems[item].PrintOut(0, item));
+                Bus_job_Log Bus_job_Log = SiiNitems[Economy.bus_job_log];
+
+                returnSB.AppendLine(Bus_job_Log.PrintOut(0, Economy.bus_job_log));
+
+                foreach (string item in Bus_job_Log.entries.Where(x => x != null && x != "null"))
+                {
+                    returnSB.AppendLine(SiiNitems[item].PrintOut(0, item));
+                }
             }
 
             //=== Unidentified blocks
 
-            foreach (string item in UnidentifiedBlocks)
+            // A block printed by a known parent (for example a bus_job_log entry) has already
+            // removed itself from NamelessControlList; do not print it a second time here.
+            foreach (string item in UnidentifiedBlocks.Where(x => NamelessControlList.Contains(x)).ToList())
             {
                 returnSB.AppendLine(SiiNitems[item].PrintOut(0, item));
             }

@@ -319,13 +319,18 @@ namespace TS_SE_Tool
                         }
                         else
                         {
-                            //Delete overwritten savefiles
-                            foreach (KeyValuePair<string, string> ftd in FoldersToClear)
-                            {
-                                Directory.Delete(ftd.Key,true);
-                            }
+                            // Overwritten folders are removed only after every new save is written.
+                            List<string> foldersToClear = FoldersToClear.Keys.ToList();
 
-                            Globals.SavesHex = Directory.GetDirectories(Globals.SelectedProfilePath + @"\save").OrderByDescending(f => new FileInfo(f).LastWriteTime).ToArray();
+                            Globals.SavesHex = Directory.GetDirectories(Globals.SelectedProfilePath + @"\save")
+                                .Where(f => !foldersToClear.Contains(f))
+                                .OrderByDescending(f => new FileInfo(f).LastWriteTime).ToArray();
+
+                            if (Globals.SavesHex.Length == 0)
+                            {
+                                MessageBox.Show("No base save file left. Nothing was changed.");
+                                return;
+                            }
 
                             List<byte> CustomFolders = new List<byte>();
 
@@ -422,6 +427,11 @@ namespace TS_SE_Tool
                                         newbmp = new Bitmap(Thumbnails[custThumbCount]);
                                     }                                        
                                 }
+                                else
+                                {
+                                    string[] imgpaths = new string[] { "img\\" + MainForm.GameType + "\\autosave.dds" };
+                                    newbmp = new Bitmap(MainForm.ExtImgLoader(imgpaths, 256, 128, 0, 0)[0]);
+                                }
 
                                 tgaImg = (TGA)newbmp;
                                 tgaImg.Save(fp + "\\preview.tga");
@@ -461,6 +471,10 @@ namespace TS_SE_Tool
 
                                 iSave++;
                             }
+
+                            foreach (string folder in foldersToClear)
+                                if (Directory.Exists(folder))
+                                    Directory.Delete(folder, true);
 
                             //
                             buttonSave.Enabled = false;

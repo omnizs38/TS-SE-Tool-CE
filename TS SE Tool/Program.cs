@@ -66,7 +66,7 @@ namespace TS_SE_Tool
         // Standalone build: unpack bundled runtime assets next to the executable on first run
         private static void ExtractRuntimeAssets()
         {
-            if (Directory.Exists("img") && Directory.Exists("lang"))
+            if (Directory.Exists("img") && Directory.Exists("lang") && Directory.Exists("gameref"))
                 return;
 
             try

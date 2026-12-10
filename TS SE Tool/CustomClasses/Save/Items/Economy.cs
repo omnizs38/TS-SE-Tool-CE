@@ -20,10 +20,10 @@ namespace TS_SE_Tool.Save.Items
         internal List<string> garages { get; set; } = new List<string>();
         internal List<string> garage_ignore_list { get; set; } = new List<string>();
 
-        internal string game_progress { get; set; } = "";
-        internal string event_queue { get; set; } = "";
-        internal string mail_ctrl { get; set; } = "";
-        internal string oversize_offer_ctrl { get; set; } = "";
+        internal string game_progress { get; set; } = "null";
+        internal string event_queue { get; set; } = "null";
+        internal string mail_ctrl { get; set; } = "null";
+        internal string oversize_offer_ctrl { get; set; } = "null";
 
         internal uint game_time { get; set; } = 0;
 
@@ -48,8 +48,8 @@ namespace TS_SE_Tool.Save.Items
 
         internal List<SCS_Color> user_colors = new List<SCS_Color>();
 
-        internal string delivery_log { get; set; } = "";
-        internal string ferry_log { get; set; } = "";
+        internal string delivery_log { get; set; } = "null";
+        internal string ferry_log { get; set; } = "null";
 
         internal int stored_camera_mode { get; set; } = 0;
         internal int stored_actor_state { get; set; } = 0;
@@ -62,7 +62,7 @@ namespace TS_SE_Tool.Save.Items
         internal int stored_display_mode { get; set; } = 0;
         internal int stored_dashboard_map_mode { get; set; } = 0;
         internal int stored_world_map_zoom { get; set; } = 0;
-        internal int stored_online_job_id { get; set; } = 0;
+        internal ulong stored_online_job_id { get; set; } = 0;
 
         internal List<string> stored_online_gps_behind { get; set; } = new List<string>();
         internal List<string> stored_online_gps_ahead { get; set; } = new List<string>();
@@ -72,7 +72,7 @@ namespace TS_SE_Tool.Save.Items
 
         internal string stored_special_job { get; set; } = "";
 
-        internal string police_ctrl { get; set; } = "";
+        internal string police_ctrl { get; set; } = "null";
 
         internal int stored_map_state { get; set; } = 0;
         internal int stored_gas_pump_money { get; set; } = 0;
@@ -163,7 +163,7 @@ namespace TS_SE_Tool.Save.Items
         internal List<string> screen_access_list { get; set; } = new List<string>();
         internal List<string> driver_pool { get; set; } = new List<string>();
 
-        internal string registry { get; set; } = "";
+        internal string registry { get; set; } = "null";
 
         internal bool company_jobs_invitation_sent { get; set; } = false;
 
@@ -173,7 +173,7 @@ namespace TS_SE_Tool.Save.Items
 
         internal List<string> bus_stops { get; set; } = new List<string>();
 
-        internal string bus_job_log { get; set; } = "";
+        internal string bus_job_log { get; set; } = "null";
 
         internal int bus_experience_points { get; set; } = 0;
         internal int bus_total_distance { get; set; } = 0;
@@ -447,7 +447,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "stored_online_job_id":
                             {
-                                stored_online_job_id = int.Parse(dataLine);
+                                stored_online_job_id = ulong.Parse(dataLine);
                                 break;
                             }
 
@@ -735,7 +735,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case var s when s.StartsWith("visited_cities["):
                             {
-                                visited_cities.Add(dataLine);
+                                visited_cities.Add(TextUtilities.FromOutputStringToString(dataLine));
                                 break;
                             }
 
@@ -753,7 +753,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "last_visited_city":
                             {
-                                last_visited_city = dataLine;
+                                last_visited_city = TextUtilities.FromOutputStringToString(dataLine);
                                 break;
                             }
 
@@ -1241,13 +1241,13 @@ namespace TS_SE_Tool.Save.Items
 
             returnSB.AppendLine(" visited_cities: " + visited_cities.Count);
             for (int i = 0; i < visited_cities.Count; i++)
-                returnSB.AppendLine(" visited_cities[" + i + "]: " + visited_cities[i]);
+                returnSB.AppendLine(" visited_cities[" + i + "]: \"" + visited_cities[i] + "\"");
 
             returnSB.AppendLine(" visited_cities_count: " + visited_cities_count.Count);
             for (int i = 0; i < visited_cities_count.Count; i++)
                 returnSB.AppendLine(" visited_cities_count[" + i + "]: " + visited_cities_count[i].ToString());
 
-            returnSB.AppendLine(" last_visited_city: " + last_visited_city);
+            returnSB.AppendLine(" last_visited_city: \"" + last_visited_city + "\"");
 
             returnSB.AppendLine(" discovered_cutscene_items: " + discovered_cutscene_items.Count);
             for (int i = 0; i < discovered_cutscene_items.Count; i++)

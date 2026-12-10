@@ -44,6 +44,7 @@ namespace TS_SE_Tool
             InitializeComponent();
             this.Size = new Size(300, 130);
             FormMode = _formMode;
+            buttonOK.Click += new EventHandler(this.buttonOk_Click);
         }
 
         private void FormCheckUpdates_Load(object sender, EventArgs e)
@@ -69,7 +70,7 @@ namespace TS_SE_Tool
             this.Close();
         }
 
-        private void buttonDownload_Click(object sender, EventArgs e)
+        private async void buttonDownload_Click(object sender, EventArgs e)
         {
             this.Size = new Size(300, 225);
 
@@ -87,7 +88,7 @@ namespace TS_SE_Tool
                 if (trysCount == 6)
                     break;
 
-                startDownload();
+                await startDownloadAsync();
 
                 labelStatus.Text = "Checking file...";
                 properFileDownloaded = checkFileHash(Directory.GetCurrentDirectory() + @"\updater\ts.set.newversion.zip", NewVersion[1]);
@@ -95,7 +96,7 @@ namespace TS_SE_Tool
                 if (!properFileDownloaded)
                     labelStatus.Text = "Hash not matching!";
 
-                Thread.Sleep(1000);
+                await Task.Delay(1000);
             } while (!properFileDownloaded);
 
             labelStatus.Text = "Ready for update.";
@@ -113,8 +114,8 @@ namespace TS_SE_Tool
             else
             {
                 MessageBox.Show("Unable to download new version. Try later or download new version manually.", "Download failed");
-                this.Close();
                 this.DialogResult = DialogResult.Abort;
+                this.Close();
             }
         }
 
@@ -124,30 +125,36 @@ namespace TS_SE_Tool
             buttonDownload.Visible = false;
             labelStatus.Text = "Starting Updater";
             buttonOK.Text = "OK";
-            //copy updater
-            if (File.Exists(Directory.GetCurrentDirectory() + @"\updater\updater.exe"))
+            string updaterSource = Directory.GetCurrentDirectory() + @"\updater";
+
+            if (!File.Exists(updaterSource + @"\updater.exe"))
             {
-                File.Copy(Directory.GetCurrentDirectory() + @"\updater\updater.exe", Directory.GetCurrentDirectory() + @"\updater.exe", true);
-            }
-            else
-            {
-                MessageBox.Show("Unable to find Updater.exe. Please update manually. New version located in Updater folder.", "File not exist");
+                MessageBox.Show("Updater is not included in this build. Opening the releases page.", "Updater missing");
+                IO_Utilities.OpenInShell(Web_Utilities.External.linGithubReleasesLatest);
                 labelStatus.Text = "Updater.exe doesn't exist";
                 return;
             }
 
-            if (File.Exists(Directory.GetCurrentDirectory() + @"\updater.exe"))
+            try
             {
-                this.Size = new Size(300, 130);
-                Process.Start(Directory.GetCurrentDirectory() + @"\updater.exe", "true " + NewVersion[1] + " " + Process.GetCurrentProcess().Id.ToString());
-                labelStatus.Text = "You can now finish your work.\r\nUpdate will start on exit.";
+                // The updater is a normal .NET app: it needs updater.dll and its json files.
+                // Run the whole folder from TEMP so it can overwrite the install directory.
+                string updaterTemp = Path.Combine(Path.GetTempPath(), "tsse-updater-" + Guid.NewGuid().ToString("N"));
+                IO_Utilities.DirectoryCopy(updaterSource, updaterTemp, true);
 
+                this.Size = new Size(300, 130);
+                ProcessStartInfo startInfo = new ProcessStartInfo(Path.Combine(updaterTemp, "updater.exe"),
+                    "true " + NewVersion[1] + " " + Process.GetCurrentProcess().Id.ToString());
+                startInfo.WorkingDirectory = Directory.GetCurrentDirectory();
+
+                Process.Start(startInfo);
+                labelStatus.Text = "You can now finish your work.\r\nUpdate will start on exit.";
                 Application.Exit();
             }
-            else
+            catch (Exception ex)
             {
-                MessageBox.Show("Unable to find Updater.exe. Please update manually. New version located in Updater folder.", "File not exist");
-                labelStatus.Text = "Updater.exe doesn't exist";
+                MessageBox.Show("Unable to start the updater: " + ex.Message + Environment.NewLine + "Please update manually.", "Update failed");
+                labelStatus.Text = "Updater failed to start";
             }
 
             buttonOK.Enabled = true;
@@ -157,6 +164,7 @@ namespace TS_SE_Tool
         private async void CheckLatestVersion()
         {
             labelStatus.Text = "Checking for updates";
+            buttonOK.Enabled = false;
 
             NewVersion = await Task.Run(() => Web_Utilities.External.CheckNewVersionAvailability(labelStatus));
 
@@ -203,7 +211,6 @@ namespace TS_SE_Tool
                 SetStatusLabelvisual(visualStatus.bad);
             }
 
-            buttonOK.Click += new EventHandler(this.buttonOk_Click);
             buttonOK.Enabled = true;
         }
 
@@ -252,51 +259,52 @@ namespace TS_SE_Tool
             if (!File.Exists(_filepath))
                 return false;
 
-            using (var hash = SHA512.Create())
+            try
             {
-                using (var stream = File.OpenRead(_filepath))
+                using (var hash = SHA512.Create())
                 {
-                    var fileHash = hash.ComputeHash(stream);
-                    string newHash = BitConverter.ToString(fileHash).Replace("-", "").ToUpperInvariant();
+                    using (var stream = File.OpenRead(_filepath))
+                    {
+                        var fileHash = hash.ComputeHash(stream);
+                        string newHash = BitConverter.ToString(fileHash).Replace("-", "").ToUpperInvariant();
 
-                    if (_hashtocompare == newHash)
-                        SameHash = true;
+                        if (_hashtocompare == newHash)
+                            SameHash = true;
 
-                    return SameHash;
+                        return SameHash;
+                    }
                 }
+            }
+            catch
+            {
+                return false;
             }
         }
 
         //Download
-        private void startDownload()
+        private async Task startDownloadAsync()
         {
             labelStatus.ForeColor = this.ForeColor;
             labelStatus.Text = "Downloading...";
 
-            Task t = Task.Run(() => {
-                string fileName = (NewVersion.Length > 2 && !string.IsNullOrEmpty(NewVersion[2]))
-                    ? NewVersion[2]
-                    : "TS.SE.Tool." + NewVersion[0] + ".zip";
+            string fileName = (NewVersion.Length > 2 && !string.IsNullOrEmpty(NewVersion[2]))
+                ? NewVersion[2]
+                : "TS.SE.Tool." + NewVersion[0] + ".zip";
 
-                string url = Web_Utilities.External.linkDownloadVersion.TrimEnd('/') + "/" + fileName;
-                string filename = Directory.GetCurrentDirectory() + @"\updater\ts.set.newversion.zip";
+            string url = Web_Utilities.External.linkDownloadVersion.TrimEnd('/') + "/" + fileName;
+            string filename = Directory.GetCurrentDirectory() + @"\updater\ts.set.newversion.zip";
 
-                try
-                {
-                    DownloadFast(url, filename);
+            try
+            {
+                await Task.Run(() => DownloadFast(url, filename));
 
-                    this.BeginInvoke((System.Windows.Forms.MethodInvoker)delegate
-                    {
-                        buttonOK.Enabled = true;
-                        labelStatus.Text = "Downloaded!";
-                    });
-                }
-                catch (Exception ex)
-                {
-                    MessageBox.Show(ex.Message);
-                }
-            });
-            t.Wait();
+                buttonOK.Enabled = true;
+                labelStatus.Text = "Downloaded!";
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
         }
 
         // Parallel ranged download from the GitHub release CDN, with a single-stream fallback
@@ -311,11 +319,20 @@ namespace TS_SE_Tool
             long total = -1;
             bool rangeSupported = false;
 
-            using (HttpResponseMessage head = client.Send(new HttpRequestMessage(HttpMethod.Head, _url), HttpCompletionOption.ResponseHeadersRead))
+            try
             {
-                head.EnsureSuccessStatusCode();
-                total = head.Content.Headers.ContentLength ?? -1;
-                rangeSupported = head.Headers.AcceptRanges.Any(x => string.Equals(x, "bytes", StringComparison.OrdinalIgnoreCase));
+                using (HttpResponseMessage head = client.Send(new HttpRequestMessage(HttpMethod.Head, _url), HttpCompletionOption.ResponseHeadersRead))
+                {
+                    head.EnsureSuccessStatusCode();
+                    total = head.Content.Headers.ContentLength ?? -1;
+                    rangeSupported = head.Headers.AcceptRanges.Any(x => string.Equals(x, "bytes", StringComparison.OrdinalIgnoreCase));
+                }
+            }
+            catch
+            {
+                // Proxies that reject HEAD still allow a normal GET.
+                DownloadSingle(client, _url, _path);
+                return;
             }
 
             if (!rangeSupported || total < 4 * 1024 * 1024)
@@ -374,6 +391,9 @@ namespace TS_SE_Tool
                         using FileStream source = File.OpenRead(partFile);
                         source.CopyTo(target);
                     }
+
+                    if (target.Length != total)
+                        throw new IOException("Downloaded size does not match Content-Length");
                 }
             }
             catch

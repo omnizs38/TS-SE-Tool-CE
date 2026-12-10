@@ -136,10 +136,10 @@ namespace TS_SE_Tool.Save.Items
 
             returnSB.AppendLine(" trailers: " + trailers.Count);
             for (int i = 0; i < trailers.Count; i++)
-                returnSB.AppendLine(" trailers[" + i + "]: " + trailers[i]);
+                returnSB.AppendLine(" trailers[" + i + "]: " + (trailers[i] == null ? "null" : trailers[i]));
 
             returnSB.AppendLine(" status: " + status);
-            returnSB.AppendLine(" profit_log: " + profit_log.ToString());
+            returnSB.AppendLine(" profit_log: " + (string.IsNullOrEmpty(profit_log) ? "null" : profit_log));
             returnSB.AppendLine(" productivity: " + productivity.ToString());
 
             returnSB.AppendLine("}");

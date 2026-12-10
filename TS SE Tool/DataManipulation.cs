@@ -50,6 +50,8 @@ namespace TS_SE_Tool
 
         private void ExtraPrepareStuff()
         {
+            namelessList.Clear();
+            namelessList.AddRange(SiiNunitData.SiiNitems.Keys);
             namelessList.Sort();
             namelessList = namelessList.Distinct().ToList();
 
@@ -111,6 +113,7 @@ namespace TS_SE_Tool
             //GetCompaniesCargoInOut();
             worker.ReportProgress(90);
             GetAllDistancesFromDB();
+            LoadRoutesFromSave();
             worker.ReportProgress(100);
         }
 
@@ -742,7 +745,7 @@ namespace TS_SE_Tool
             {
                 foreach (string tempCity in CitiesListDB)
                 {
-                    if (CitiesList.Where(x => x.CityName == tempCity) == null)
+                    if (!CitiesList.Any(x => x.CityName == tempCity))
                         CitiesListDiff.Add(tempCity);
                 }
 
@@ -768,7 +771,7 @@ namespace TS_SE_Tool
             {
                 foreach (string tempCompany in CompaniesListDB)
                 {
-                    if (CompaniesList.Where(x => x == tempCompany) == null)
+                    if (!CompaniesList.Any(x => x == tempCompany))
                         CompaniesListDiff.Add(tempCompany);
                 }
 
@@ -877,13 +880,29 @@ namespace TS_SE_Tool
                 }
             }
 
-            if (extraTrailers.Count > 0)
+            int hqIdx = GaragesList.FindIndex(x => x.GarageName == SiiNunitData.Player.hq_city.Trim('"'));
+
+            if (extraTrailers.Count > 0 && hqIdx >= 0)
             {
-                GaragesList[GaragesList.FindIndex(x => x.GarageName == SiiNunitData.Player.hq_city)].Trailers.AddRange(extraTrailers);
+                GaragesList[hqIdx].Trailers.AddRange(extraTrailers);
                 extraTrailers.Clear();
             }
 
-            int iV = extraDrivers.Count();
+            // Trucks removed from a sold/downgraded garage go back to free HQ slots.
+            if (extraVehicles.Count > 0 && hqIdx >= 0)
+            {
+                foreach (string vehicle in extraVehicles.Where(x => x != null))
+                {
+                    int slot = GaragesList[hqIdx].Vehicles.IndexOf(null);
+
+                    if (slot < 0)
+                        break;
+
+                    GaragesList[hqIdx].Vehicles[slot] = vehicle;
+                }
+            }
+
+            int iV = Math.Min(extraVehicles.Count, extraDrivers.Count);
 
             for (int i = iV - 1; i >= 0; i--)
             {
@@ -894,13 +913,10 @@ namespace TS_SE_Tool
                 }
             }
 
-            if (extraDrivers.Count() > 0)
+            if (extraDrivers.Count() > 0 && hqIdx >= 0)
             {
-                if (extraDrivers.Contains(SiiNunitData.Economy.driver_pool[0]))
+                if (SiiNunitData.Economy.driver_pool.Count > 0 && extraDrivers.Contains(SiiNunitData.Economy.driver_pool[0]))
                 {
-                    Garages tmpG = new Garages(SiiNunitData.Player.hq_city);
-
-                    int hqIdx = GaragesList.IndexOf(tmpG);
                     int sIdx = 0;
 
                     int DrvIdx, VhcIdx;
@@ -936,11 +952,14 @@ namespace TS_SE_Tool
 
                     int tmpIdx = extraDrivers.IndexOf(SiiNunitData.Economy.driver_pool[0]);
 
-                    GaragesList[hqIdx].Drivers[DrvIdx] = extraDrivers[tmpIdx];
-                    GaragesList[hqIdx].Vehicles[DrvIdx] = extraVehicles[tmpIdx];
+                    if (tmpIdx >= 0 && tmpIdx < extraVehicles.Count)
+                    {
+                        GaragesList[hqIdx].Drivers[DrvIdx] = extraDrivers[tmpIdx];
+                        GaragesList[hqIdx].Vehicles[DrvIdx] = extraVehicles[tmpIdx];
 
-                    extraDrivers.RemoveAt(tmpIdx);
-                    extraVehicles.RemoveAt(tmpIdx);
+                        extraDrivers.RemoveAt(tmpIdx);
+                        extraVehicles.RemoveAt(tmpIdx);
+                    }
                 }
             }
         }
@@ -951,6 +970,9 @@ namespace TS_SE_Tool
             {
                 Save.Items.Garage siiGarage = SiiNunitData.SiiNitems[grg];
                 Garages prgrGarage = GaragesList.Find(x => x.GarageName == grg.Split(new char[] { '.' })[1]);
+
+                if (prgrGarage == null)
+                    continue;
 
                 siiGarage.drivers = prgrGarage.Drivers;
                 siiGarage.vehicles = prgrGarage.Vehicles;
@@ -967,6 +989,12 @@ namespace TS_SE_Tool
 
                 for (int i = 0; i < cmp.Value.Count; i++)
                 {
+                    if (i >= siiCompany.job_offer.Count)
+                    {
+                        IO_Utilities.ErrorLogWriter("No free job_offer slot in " + cmp.Key + "; extra jobs ignored");
+                        break;
+                    }
+
                     JobAdded job = cmp.Value.ElementAt(i);
 
                     string jobId = siiCompany.job_offer[i];
@@ -975,7 +1003,7 @@ namespace TS_SE_Tool
 
                     siiJob.target = "\"" + job.DestinationCompany + "." + job.DestinationCity + "\"";
                     siiJob.expiration_time = job.ExpirationTime;
-                    siiJob.urgency = job.Urgency;
+                    siiJob.urgency = (uint)job.Urgency;
                     siiJob.shortest_distance_km = job.Distance;
                     siiJob.ferry_time = job.Ferrytime;
                     siiJob.ferry_price = job.Ferryprice;
@@ -1000,6 +1028,10 @@ namespace TS_SE_Tool
                 {
                     SiiNunitData.Economy.driver_pool.Add(tmp);
                     UserDriverDictionary.Remove(tmp);
+
+                    // Keep the hired list consistent: a driver moved back to the pool is no longer hired.
+                    if (SiiNunitData.Player.drivers.Count == 0 || SiiNunitData.Player.drivers[0] != tmp)
+                        SiiNunitData.Player.drivers.Remove(tmp);
                 }
             }
 
@@ -1009,6 +1041,11 @@ namespace TS_SE_Tool
         //Sort events by time
         private void PrepareEvents()
         {
+            string eventQueueName = SiiNunitData.Economy.event_queue;
+
+            if (string.IsNullOrEmpty(eventQueueName) || eventQueueName == "null" || !SiiNunitData.SiiNitems.ContainsKey(eventQueueName))
+                return;
+
             Dictionary<string, Economy_event> timeList = new Dictionary<string, Economy_event>();
 
             foreach (string ecEventLink in SiiNunitData.Economy_event_Queue.data)
@@ -1189,6 +1226,41 @@ namespace TS_SE_Tool
         }
         
         //Load distances from database
+        // The cache DB does not contain distances on a fresh install; the save itself has
+        // every existing offer with its shortest route, so use those for new jobs.
+        private void LoadRoutesFromSave()
+        {
+            foreach (string company in SiiNunitData.Economy.companies)
+            {
+                string[] sourceParts = company.Split('.');
+
+                if (sourceParts.Length < 4 || !SiiNunitData.SiiNitems.TryGetValue(company, out dynamic companyBlock))
+                    continue;
+
+                Save.Items.Company sourceCompany = companyBlock;
+
+                foreach (string jobId in sourceCompany.job_offer)
+                {
+                    if (!SiiNunitData.SiiNitems.TryGetValue(jobId, out dynamic jobBlock))
+                        continue;
+
+                    Save.Items.Job_offer_Data job = jobBlock;
+
+                    if (string.IsNullOrEmpty(job.target) || job.target == "null" || job.cargo == "null")
+                        continue;
+
+                    string target = TextUtilities.FromOutputStringToString(job.target);
+                    int dot = target.LastIndexOf('.');
+
+                    if (dot <= 0)
+                        continue;
+
+                    RouteList.AddRoute(sourceParts[3], sourceParts[2], target.Substring(dot + 1), target.Substring(0, dot),
+                        job.shortest_distance_km.ToString(), job.ferry_time.ToString(), job.ferry_price.ToString());
+                }
+            }
+        }
+
         private void GetAllDistancesFromDB()
         {
             try

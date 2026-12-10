@@ -182,6 +182,9 @@ namespace TS_SE_Tool
             IO_Utilities.LogWriter("Initializing form...");
             InitializeComponent();
             IO_Utilities.LogWriter("Form initialized.");
+
+            UpdateStatusBarMessage.MainForm = this;
+
             //Non program task
             IO_Utilities.LogWriter("Caching game data...");
             CacheGameData();
@@ -202,7 +205,15 @@ namespace TS_SE_Tool
             LoadExtCountries();
             LoadExtImages();
             IO_Utilities.LogWriter("Resources loaded.");
-            AddImagesToControls();
+
+            try
+            {
+                AddImagesToControls();
+            }
+            catch (Exception ex)
+            {
+                IO_Utilities.LogWriter("Could not assign UI images: " + ex.Message);
+            }
 
             //Create page controls
             IO_Utilities.LogWriter("Creating form elements...");

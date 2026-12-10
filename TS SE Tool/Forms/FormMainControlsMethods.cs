@@ -33,6 +33,8 @@ namespace TS_SE_Tool
 {
     public partial class FormMain
     {
+        private bool suppressGameSwitch;
+
         //Menu controls
         private void programSettingsToolStripMenuItem_Click(object sender, EventArgs e)
         {
@@ -165,12 +167,20 @@ namespace TS_SE_Tool
             for (int i = 0; i < 6; i++)
             {
                 Control[] tmp = this.Controls.Find("profileSkillsPanel" + i.ToString(), true);
-                if(tmp[0] != null)
+                if(tmp[0] != null && SkillImgS[i] != null)
                 {
+                    tmp[0].BackgroundImage?.Dispose();
+
                     Bitmap bgimg = new Bitmap(SkillImgS[i], pSkillsNameHeight, pSkillsNameWidth);
-                    tmp[0].BackgroundImage = bgimg;
+
                     if (!_state)
-                        tmp[0].BackgroundImage = ConvertBitmapToGrayscale(tmp[0].BackgroundImage);
+                    {
+                        Bitmap gray = ConvertBitmapToGrayscale(bgimg);
+                        bgimg.Dispose();
+                        bgimg = gray;
+                    }
+
+                    tmp[0].BackgroundImage = bgimg;
                 }
             }
         }
@@ -199,15 +209,25 @@ namespace TS_SE_Tool
         //Game select
         public void ToggleGame_Click(object sender, EventArgs e)
         {
-            if (radioButtonMainGameSwitchETS.Checked)
-                ToggleGame("ETS2");
-            else
-                ToggleGame("ATS");
+            if (suppressGameSwitch)
+                return;
+
+            bool switched = radioButtonMainGameSwitchETS.Checked ? ToggleGame("ETS2") : ToggleGame("ATS");
+
+            if (!switched)
+            {
+                // Restore the radio to the game that is actually loaded without re-entering this handler.
+                suppressGameSwitch = true;
+                radioButtonMainGameSwitchETS.Checked = GameType == "ETS2";
+                radioButtonMainGameSwitchATS.Checked = GameType != "ETS2";
+                suppressGameSwitch = false;
+                return;
+            }
 
             FillAllProfilesPaths();
         }
 
-        public void ToggleGame(string _game)
+        public bool ToggleGame(string _game)
         {
             if (tempSavefileInMemory != null)
             {
@@ -215,27 +235,24 @@ namespace TS_SE_Tool
                     MessageBoxButtons.YesNo);
 
                 if (result == DialogResult.No)
-                    return;
-                else
-                {
-                    buttonMainDecryptSave.Enabled = true;
+                    return false;
 
-                    ToggleControlsAccess(false);
-                    SetDefaultValues(false);
-                    ClearFormControls(true);
-                }
+                buttonMainDecryptSave.Enabled = true;
+
+                ToggleControlsAccess(false);
+                SetDefaultValues(false);
+                ClearFormControls(true);
             }
 
-            if (_game == "ETS2")
-                GameType = _game;
-            else
-                GameType = _game;
+            GameType = _game;
+            return true;
         }
 
         private void buttonMainAddCustomFolder_Click(object sender, EventArgs e)
         {
             FormAddCustomFolder FormWindow = new FormAddCustomFolder();
             FormWindow.ShowDialog();
+            FillAllProfilesPaths();
         }
         
         //Profile list
@@ -263,6 +280,9 @@ namespace TS_SE_Tool
         //Buttons
         private void buttonDecryptSave_Click(object sender, EventArgs e)
         {
+            if (comboBoxSaves.SelectedIndex < 0 || comboBoxSaves.SelectedIndex >= Globals.SavesHex.Length)
+                return;
+
             SetDefaultValues(false);
             ClearFormControls(true);
 
@@ -298,6 +318,9 @@ namespace TS_SE_Tool
 
         private void buttonOpenSaveFolder_Click(object sender, EventArgs e)
         {
+            if (comboBoxSaves.SelectedIndex < 0 || comboBoxSaves.SelectedIndex >= Globals.SavesHex.Length)
+                return;
+
             if (Directory.Exists(Globals.SavesHex[comboBoxSaves.SelectedIndex]))
                 IO_Utilities.OpenInShell(Globals.SavesHex[comboBoxSaves.SelectedIndex]);
             //else
@@ -572,6 +595,16 @@ namespace TS_SE_Tool
                     comboBoxProfiles.Enabled = false;
                     comboBoxSaves.Enabled = false;
 
+                    Globals.ProfilesHex.Clear();
+                    Globals.SavesHex = new string[0];
+                    comboBoxProfiles.DataSource = null;
+                    comboBoxSaves.DataSource = null;
+
+                    buttonProfilesAndSavesOpenSaveFolder.Enabled = false;
+                    buttonMainDecryptSave.Enabled = false;
+                    buttonMainLoadSave.Enabled = false;
+                    buttonMainWriteSave.Enabled = false;
+
                     MessageBox.Show("Standart Save folders does not exist for this game - " + GameType + ".\r\n" + MyDocError + "\r\n" + SteamError +
                         "\r\nCheck installation, start game and update list or Add Custom paths.");
                 }
@@ -758,10 +791,14 @@ namespace TS_SE_Tool
 
                     if (File.Exists(AvatarPath))
                     {
-                        Bitmap Source = new Bitmap(AvatarPath);
-                        Rectangle SourceRect = new Rectangle(0, 0, 95, 95);
-                        Bitmap Cropped = Source.Clone(SourceRect, Source.PixelFormat);
-                        pictureBoxProfileAvatar.Image = Cropped;
+                        using (Bitmap Source = new Bitmap(AvatarPath))
+                        {
+                            Rectangle SourceRect = new Rectangle(0, 0, 95, 95);
+                            Bitmap Cropped = Source.Clone(SourceRect, Source.PixelFormat);
+
+                            pictureBoxProfileAvatar.Image?.Dispose();
+                            pictureBoxProfileAvatar.Image = Cropped;
+                        }
                     }
                     else
                     {
@@ -985,6 +1022,14 @@ namespace TS_SE_Tool
             catch
             {
                 IO_Utilities.ErrorLogWriter("Populating Saves list failed");
+
+                Globals.SavesHex = new string[0];
+                comboBoxSaves.DataSource = null;
+                comboBoxSaves.Enabled = false;
+                buttonProfilesAndSavesOpenSaveFolder.Enabled = false;
+                buttonMainDecryptSave.Enabled = false;
+                buttonMainLoadSave.Enabled = false;
+                buttonMainWriteSave.Enabled = false;
             }
         }
 

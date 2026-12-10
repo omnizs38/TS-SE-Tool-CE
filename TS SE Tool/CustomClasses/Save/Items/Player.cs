@@ -6,7 +6,6 @@ using System.Threading.Tasks;
 
 using TS_SE_Tool.Utilities;
 using TS_SE_Tool.Save.DataFormat;
-using TS_SE_Tool.CustomClasses.Global;
 
 namespace TS_SE_Tool.Save.Items
 {
@@ -118,7 +117,7 @@ namespace TS_SE_Tool.Save.Items
 
                         case "hq_city":
                             {
-                                hq_city = dataLine;
+                                hq_city = TextUtilities.FromOutputStringToString(dataLine);
                                 break;
                             }
 
@@ -408,7 +407,7 @@ namespace TS_SE_Tool.Save.Items
 
             returnSB.AppendLine("player : " + _nameless + " {");
 
-            returnSB.AppendLine(" hq_city: " + hq_city);
+            returnSB.AppendLine(" hq_city: \"" + hq_city + "\"");
 
             returnSB.AppendLine(" trailers: " + trailers.Count);
             for (int i = 0; i < trailers.Count; i++)

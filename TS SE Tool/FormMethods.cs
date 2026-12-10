@@ -411,8 +411,24 @@ namespace TS_SE_Tool
 
         public void ApplySettings()
         {
-            DistanceMultiplier = DistanceMultipliers[ProgSettingsV.DistanceMes];
-            WeightMultiplier = WeightMultipliers[ProgSettingsV.WeightMes];
+            if (!DistanceMultipliers.TryGetValue(ProgSettingsV.DistanceMes, out double distance))
+            {
+                ProgSettingsV.DistanceMes = "km";
+                distance = 1;
+            }
+
+            if (!WeightMultipliers.TryGetValue(ProgSettingsV.WeightMes, out double weight))
+            {
+                ProgSettingsV.WeightMes = "kg";
+                weight = 1;
+            }
+
+            DistanceMultiplier = distance;
+            WeightMultiplier = weight;
+
+            if (CurrencyDictConversion != null && !CurrencyDictConversion.ContainsKey(Globals.CurrencyName))
+                Globals.CurrencyName = GameType == "ETS2" ? "EUR" : "USD";
+
             checkBoxFreightMarketRandomDest.Checked = ProgSettingsV.ProposeRandom;
         }
 

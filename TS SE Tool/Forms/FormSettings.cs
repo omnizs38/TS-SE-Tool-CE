@@ -292,7 +292,7 @@ namespace TS_SE_Tool
         //
         private void numericUpDownSettingLoopCitys_ValueChanged(object sender, EventArgs e)
         {
-            MainForm.ProgSettingsV.LoopEvery = Convert.ToByte(numericUpDownSettingLoopCitys.Value);
+            // Applied by PrepareSettingsAndSave so Cancel really cancels.
         }
 
         //Buttons

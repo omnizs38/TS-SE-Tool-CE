@@ -1,6 +1,7 @@
 // Self-check for the save-file value layer (SCS float/text formats).
 // Run: dotnet run --project tests/SelfCheck
 using System;
+using System.Drawing;
 using System.Globalization;
 using System.IO;
 using System.Linq;
@@ -100,6 +101,7 @@ static class SelfCheck
             Thread.CurrentThread.CurrentCulture = original;
 
             RunHexConversions();
+            RunColorCases();
             RunExplicitTextCases();
             RunVersionComparison();
         }
@@ -195,7 +197,37 @@ static class SelfCheck
         Check(NumericUtilities.HexFloatToSingleFloat("&3f800000") == 1f, "HexFloatToSingleFloat");
         Check(NumericUtilities.SplitNConvertSSCHexColor("0a141e28", 2).SequenceEqual(new[] { 0x0a, 0x14, 0x1e, 0x28 }),
             "SplitNConvertSSCHexColor");
-        Check(NumericUtilities.IntegerToHexString(10) == "0A", "IntegerToHexString");
+        Check(NumericUtilities.IntegerToHexString(10) == "0000000A", "IntegerToHexString");
+    }
+
+    static void RunColorCases()
+    {
+        var colorType = typeof(SCS_String).Assembly.GetType("TS_SE_Tool.Save.DataFormat.SCS_Color");
+        if (colorType == null) { Check(false, "SCS_Color type found"); return; }
+
+        var ctor4 = colorType.GetConstructor(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic,
+            null, new[] { typeof(int), typeof(int), typeof(int), typeof(int) }, null);
+        var ctorText = colorType.GetConstructor(System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic,
+            null, new[] { typeof(string) }, null);
+        var colorProperty = colorType.GetProperty("color", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+
+        if (ctor4 == null || ctorText == null || colorProperty == null) { Check(false, "SCS_Color members found"); return; }
+
+        Around(() =>
+        {
+            object original = ctor4.Invoke(new object[] { 64, 255, 0, 0 });
+            object recreated = ctorText.Invoke(new object[] { original.ToString() });
+            Color color = (Color)colorProperty.GetValue(recreated);
+
+            Check(color.A == 64 && color.R == 255 && color.G == 0 && color.B == 0,
+                "SCS_Color keeps alpha and RGB", $"{color.A},{color.R},{color.G},{color.B}");
+        }, "SCS_Color alpha round-trip");
+
+        Around(() =>
+        {
+            object shortHex = ctorText.Invoke(new object[] { "16777215" });
+            Check(shortHex != null, "SCS_Color accepts short hex");
+        }, "SCS_Color short hex");
     }
 
     static void RunExplicitTextCases()
@@ -203,6 +235,22 @@ static class SelfCheck
         Check(TextUtilities.FromStringToOutputString("") == "\"\"", "empty string written as quotes");
         Check(TextUtilities.FromStringToOutputString("abc") == "abc", "plain word written as is");
         Check(TextUtilities.FromStringToOutputString("a b") == "\"a b\"", "spaces force quotes");
+
+        // Quotes, backslashes and non-BMP characters must survive the SII escaping.
+        Check(TextUtilities.FromStringToOutputString("a\"b").Contains("\\x22"), "quote is escaped");
+        Check(TextUtilities.FromStringToOutputString("back\\slash").Contains("\\x5c"), "backslash is escaped");
+        Check(TextUtilities.FromStringToOutputString("😀").Contains("\\xf0\\x9f\\x98\\x80"), "emoji is encoded as one UTF-8 sequence");
+
+        MethodInfo readQuoted = typeof(TextUtilities).GetMethod("CheckAndClearStringFromQuotes",
+            System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public);
+
+        if (readQuoted != null)
+            foreach (string value in new[] { "a\"b", "back\\slash", "😀" })
+            {
+                string stored = TextUtilities.FromStringToOutputString(value);
+                string back = (string)readQuoted.Invoke(null, new object[] { stored });
+                Check(back == value, $"special text round-trip \"{value}\"", $"stored \"{stored}\", back \"{back}\"");
+            }
     }
 
     // The updater compares the release version from fileData.txt with its own; a malformed

@@ -90,7 +90,7 @@ namespace TS_SE_Tool.Utilities
 
         public static string IntegerToHexString(uint _integer)
         {
-            return _integer.ToString("X2");
+            return _integer.ToString("X8");
         }
 
         public static string IntegerToBinString(int _integer)
