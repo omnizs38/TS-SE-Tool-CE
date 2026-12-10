@@ -221,6 +221,7 @@ namespace TS_SE_Tool
             CreateProgressBarBitmap();
             CreateTruckPanelControls();
             CreateTrailerPanelControls();
+            CreateBusPanelControls();
             IO_Utilities.LogWriter("Done.");
 
             //Clear elements

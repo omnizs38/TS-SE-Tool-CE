@@ -525,6 +525,9 @@ namespace TS_SE_Tool
             tableLayoutPanelUserColors.RowStyles[1].Height = 0; //Hide add slot
             DeleteUserColorsButtons();
 
+            //Bus / Coaches
+            ClearBusControls();
+
             //Company
             pictureBoxCompanyLogo.Image = null;
 
@@ -570,6 +573,7 @@ namespace TS_SE_Tool
             FillFormCompanyControls();          //Company
             FillUserCompanyTrucksList();        //Truck
             FillUserCompanyTrailerList();       //Trailer
+            FillFormBusControls();              //Bus / Coaches
             FillFormFreightMarketControls();    //FreightMarket
             FillFormCargoOffersControls();      //CargoMarket
         }

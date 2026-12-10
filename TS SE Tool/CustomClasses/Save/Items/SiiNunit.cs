@@ -423,6 +423,22 @@ namespace TS_SE_Tool.Save.Items
                             break;
                         }
                         
+                    // Blocks from newer game versions that the editor keeps verbatim.
+                    // They are not "unidentified" and must not trigger the warning dialog or the log.
+                    case "player_vehicles":
+                    case "police_offence_log":
+                    case "police_offence_log_entry":
+                    case "used_vehicle_assortment":
+                    case "used_truck_offer":
+                    case "car_job_log":
+                    case "car_job_generator":
+                    case "line_offer_data":
+                    case "bus_job_log_entry":
+                        {
+                            SiiNitems.Add(nameless, new Unidentified(GetLines()));
+                            break;
+                        }
+
                     default:
                         {
                             List<string> tmpNewBlockLines = GetLines();

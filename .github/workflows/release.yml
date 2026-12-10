@@ -54,6 +54,22 @@ jobs:
             throw "Runtime assets contain no gameref/*.db caches; generate them before releasing."
           }
 
+          function Add-LangKeys($file, $extra) {
+            if (-not (Test-Path $file) -or -not (Test-Path $extra)) { return }
+            $content = Get-Content $file -Raw
+            if ($content.Length -gt 0 -and -not $content.EndsWith("`n")) { Add-Content $file "" }
+            $keys = @(Get-Content $file | ForEach-Object { ($_ -split ';', 2)[0] })
+            Get-Content $extra | ForEach-Object {
+              if ($_ -and -not $_.StartsWith('[')) {
+                $key = ($_ -split ';', 2)[0]
+                if ($keys -notcontains $key) { Add-Content $file $_ -Encoding utf8 }
+              }
+            }
+          }
+
+          Add-LangKeys "assets/lang/Default/lngfile.txt" "runtime/bus-lang-default.txt"
+          Add-LangKeys "assets/lang/ru-RU/lngfile.txt" "runtime/bus-lang-ru-RU.txt"
+
       - name: Build application
         shell: pwsh
         run: dotnet build "TS SE Tool.sln" -c Release

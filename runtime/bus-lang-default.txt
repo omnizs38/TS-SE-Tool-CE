@@ -1,0 +1,11 @@
+tabPageBus;Bus / Coaches
+labelBus0;Bus experience points
+labelBus1;Bus distance (km)
+labelBus2;Finished bus jobs
+labelBus3;Cancelled bus jobs
+labelBus4;Total passengers
+labelBus5;Total bus stops
+labelBus6;Bus game time (minutes)
+labelBus7;Bus playing time (minutes)
+labelBusCurrentJob;Current bus job:
+labelBusNote;Coaches DLC only. Values are applied when the save file is written.
