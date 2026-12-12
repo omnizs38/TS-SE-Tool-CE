@@ -1,0 +1,29 @@
+tabPageBus;Autocars
+labelCoachCareerHeader;Carrière de conducteur d'autocar
+labelCoachSkillsHeader;Compétences d'autocar
+labelCoachStopsHeader;Arrêts de bus
+labelCoachLogHeader;Journal des trajets en autocar
+labelCoachCurrentJob;Trajet en autocar actuel
+labelCoachNote;DLC Coaches (ETS2 1.62+) uniquement. Les valeurs sont écrites lors de la sauvegarde.
+labelCoachExperience;Points d'expérience d'autocar
+labelCoachLevel;Niveau d'autocar
+labelCoachNextLevel;XP jusqu'au niveau suivant
+labelCoachDistance;Distance en autocar (km)
+labelCoachFinishedJobs;Trajets en autocar terminés
+labelCoachCancelledJobs;Trajets en autocar annulés
+labelCoachPassengers;Passagers totaux
+labelCoachStops;Arrêts de bus totaux
+labelCoachGameTime;Temps de jeu en autocar (min)
+labelCoachPlayingTime;Temps de jeu réel en autocar (min)
+labelCoachSkill0;Services plus longs
+labelCoachSkill1;Horaires exigeants
+labelCoachSkill2;Service premium
+labelCoachSkill3;Trajet en douceur
+labelCoachSkill4;Favori des passagers
+labelCoachSkill5;Éco-conduite
+labelCoachStopsDiscovered;Arrêts de bus découverts
+buttonCoachDiscoverAll;Découvrir tous les arrêts
+labelCoachLogJobs;Trajets en autocar enregistrés
+labelCoachLogDistance;Distance enregistrée (km)
+labelCoachLogPassengers;Passagers enregistrés
+labelCoachLogEarnings;Gains enregistrés

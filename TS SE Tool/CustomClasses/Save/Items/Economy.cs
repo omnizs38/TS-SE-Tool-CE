@@ -44,6 +44,15 @@ namespace TS_SE_Tool.Save.Items
         internal byte urgent { get; set; } = 0;
         internal byte mechanical { get; set; } = 0;
 
+        // Coach skills of the Coaches DLC (1.62+). Nullable: older saves have no such attributes
+        // and must not gain them when written back.
+        internal int? long_duty { get; set; }
+        internal int? tight_schedule { get; set; }
+        internal int? satisfaction_decrease { get; set; }
+        internal int? low_acceleration { get; set; }
+        internal int? satisfaction_increase { get; set; }
+        internal int? ecodriving { get; set; }
+
         internal byte[] _playerSkills { get; set; } = new byte[6] { 0, 0, 0, 0, 0, 0 };
 
         internal List<SCS_Color> user_colors = new List<SCS_Color>();
@@ -364,6 +373,42 @@ namespace TS_SE_Tool.Save.Items
                         case "mechanical":
                             {
                                 mechanical = byte.Parse(dataLine);
+                                break;
+                            }
+
+                        case "long_duty":
+                            {
+                                long_duty = int.Parse(dataLine);
+                                break;
+                            }
+
+                        case "tight_schedule":
+                            {
+                                tight_schedule = int.Parse(dataLine);
+                                break;
+                            }
+
+                        case "satisfaction_decrease":
+                            {
+                                satisfaction_decrease = int.Parse(dataLine);
+                                break;
+                            }
+
+                        case "low_acceleration":
+                            {
+                                low_acceleration = int.Parse(dataLine);
+                                break;
+                            }
+
+                        case "satisfaction_increase":
+                            {
+                                satisfaction_increase = int.Parse(dataLine);
+                                break;
+                            }
+
+                        case "ecodriving":
+                            {
+                                ecodriving = int.Parse(dataLine);
                                 break;
                             }
 
@@ -1139,6 +1184,19 @@ namespace TS_SE_Tool.Save.Items
             returnSB.AppendLine(" urgent: " + urgent.ToString());
             returnSB.AppendLine(" mechanical: " + mechanical.ToString());
 
+            if (long_duty.HasValue)
+                returnSB.AppendLine(" long_duty: " + long_duty.Value.ToString());
+            if (tight_schedule.HasValue)
+                returnSB.AppendLine(" tight_schedule: " + tight_schedule.Value.ToString());
+            if (satisfaction_decrease.HasValue)
+                returnSB.AppendLine(" satisfaction_decrease: " + satisfaction_decrease.Value.ToString());
+            if (low_acceleration.HasValue)
+                returnSB.AppendLine(" low_acceleration: " + low_acceleration.Value.ToString());
+            if (satisfaction_increase.HasValue)
+                returnSB.AppendLine(" satisfaction_increase: " + satisfaction_increase.Value.ToString());
+            if (ecodriving.HasValue)
+                returnSB.AppendLine(" ecodriving: " + ecodriving.Value.ToString());
+
             returnSB.AppendLine(" user_colors: " + user_colors.Count);
             for (int i = 0; i < user_colors.Count; i++)
                 returnSB.AppendLine(" user_colors[" + i + "]: " + user_colors[i].ToString());
@@ -1371,6 +1429,17 @@ namespace TS_SE_Tool.Save.Items
 
         internal int[] getPlayerLvl()
         {
+            return getLvl(experience_points);
+        }
+
+        // Coach XP uses the same level thresholds as truck XP (bus_economy_data_xp.sii).
+        internal int[] getBusLvl()
+        {
+            return getLvl(bus_experience_points < 0 ? 0 : (uint)bus_experience_points);
+        }
+
+        private int[] getLvl(uint _experiencePoints)
+        {
             int currentLvl = 0, lvlThreshhold = 0, 
                 finalThreshhold = Globals.PlayerLevelUps[Globals.PlayerLevelUps.Length - 1];
 
@@ -1378,7 +1447,7 @@ namespace TS_SE_Tool.Save.Items
             {
                 lvlThreshhold += lvlstep;
 
-                if (experience_points < lvlThreshhold)
+                if (_experiencePoints < lvlThreshhold)
                     return new int[] { currentLvl, lvlThreshhold };
                 else
                     currentLvl++;
@@ -1388,7 +1457,7 @@ namespace TS_SE_Tool.Save.Items
             {
                 lvlThreshhold += finalThreshhold;
 
-                if (experience_points < lvlThreshhold)
+                if (_experiencePoints < lvlThreshhold)
                     return new int[] { currentLvl, lvlThreshhold };
                 else
                     currentLvl++;

@@ -80,6 +80,47 @@ static class SelfCheck
             return 0;
         }
 
+        if (args.Length >= 2 && args[0] == "--roundtrip")
+        {
+            string[] lines = DecodeFile(args[1]);
+            Assembly asm = typeof(TS_SE_Tool.FormMain).Assembly;
+            Type siiType = asm.GetType("TS_SE_Tool.Save.Items.SiiNunit");
+            FieldInfo dataField = typeof(TS_SE_Tool.FormMain).GetField("SiiNunitData",
+                BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public);
+            object sii = Activator.CreateInstance(siiType,
+                BindingFlags.Instance | BindingFlags.NonPublic, null, new object[] { lines }, null);
+            dataField.SetValue(null, sii);
+            string text = (string)siiType.GetMethod("PrintOut",
+                BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public, null,
+                new[] { typeof(uint) }, null).Invoke(sii, new object[] { 0u });
+
+            int Count(string haystack, string needle)
+            {
+                int count = 0;
+                for (int i = haystack.IndexOf(needle, StringComparison.Ordinal); i >= 0;
+                     i = haystack.IndexOf(needle, i + needle.Length, StringComparison.Ordinal))
+                    count++;
+                return count;
+            }
+
+            string input = string.Join("\n", lines);
+            Check(Count(text, "bus_stop : ") == Count(input, "bus_stop : "),
+                "round-trip keeps bus stops", $"{Count(text, "bus_stop : ")} of {Count(input, "bus_stop : ")}");
+            Check(text.Contains("bus_job_log : "), "round-trip keeps bus job log");
+            Check(text.Contains("player_bus_job : "), "round-trip keeps current bus job");
+            Check(text.Contains("line_offer_data : ") || !input.Contains("line_offer_data : "),
+                "round-trip keeps line offers");
+            foreach (string skill in new[] { "long_duty", "tight_schedule", "satisfaction_decrease", "low_acceleration", "satisfaction_increase", "ecodriving" })
+            {
+                bool inInput = input.Contains(" " + skill + ": ");
+                Check(!inInput || text.Contains(" " + skill + ": "), "round-trip keeps coach skill " + skill);
+            }
+            Console.WriteLine($"{passed} passed, {failed} failed");
+            if (args.Length > 2)
+                File.WriteAllText(args[2], text);
+            return failed == 0 ? 0 : 1;
+        }
+
         if (args.Length == 1 && File.Exists(args[0]))
             Around(() =>
             {
@@ -101,6 +142,12 @@ static class SelfCheck
             Thread.CurrentThread.CurrentCulture = original;
 
             RunHexConversions();
+            RunBusCases();
+            RunZipCases();
+            RunBusModelFuzz();
+            RunPlayerLevelCases();
+            RunVersionCases();
+            RunSaveModelCases();
             RunColorCases();
             RunSaveLineCases();
             RunExplicitTextCases();
@@ -199,6 +246,362 @@ static class SelfCheck
         Check(NumericUtilities.SplitNConvertSSCHexColor("0a141e28", 2).SequenceEqual(new[] { 0x0a, 0x14, 0x1e, 0x28 }),
             "SplitNConvertSSCHexColor");
         Check(NumericUtilities.IntegerToHexString(10) == "0000000A", "IntegerToHexString");
+    }
+
+    static void RunBusCases()
+    {
+        Assembly asm = typeof(TS_SE_Tool.FormMain).Assembly;
+        Type economyType = asm.GetType("TS_SE_Tool.Save.Items.Economy");
+        Type siiNunitType = asm.GetType("TS_SE_Tool.Save.Items.SiiNunit");
+        Type globalsType = asm.GetType("TS_SE_Tool.Globals");
+
+        Check(economyType != null && siiNunitType != null && globalsType != null, "Coaches types found");
+        if (economyType == null || siiNunitType == null || globalsType == null)
+            return;
+
+        globalsType.GetField("PlayerLevelUps").SetValue(null, new int[]
+        {
+            200, 500, 700, 900, 1000, 1100, 1300, 1600, 1700, 2100, 2300, 2600, 2700,
+            2900, 3000, 3100, 3400, 3700, 4000, 4300, 4600, 4700, 4900, 5200, 5700, 5900, 6000, 6200, 6600, 6800
+        });
+
+        FieldInfo dataField = typeof(TS_SE_Tool.FormMain).GetField("SiiNunitData",
+            BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public);
+        Check(dataField != null, "SiiNunitData field found");
+        if (dataField == null)
+            return;
+
+        object previousData = dataField.GetValue(null);
+
+        try
+        {
+            // PrintOut unregisters the block it wrote, so the main form needs a live save object.
+            dataField.SetValue(null, Activator.CreateInstance(siiNunitType, true));
+
+            ConstructorInfo ctor = economyType.GetConstructor(
+                BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public, null, new[] { typeof(string[]) }, null);
+            PropertyInfo busXp = economyType.GetProperty("bus_experience_points",
+                BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+            MethodInfo busLvl = economyType.GetMethod("getBusLvl",
+                BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+            MethodInfo printOut = economyType.GetMethod("PrintOut",
+                BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public, null,
+                new[] { typeof(uint), typeof(string) }, null);
+
+            Check(ctor != null && busXp != null && busLvl != null && printOut != null, "Coaches members found");
+            if (ctor == null || busXp == null || busLvl == null || printOut == null)
+                return;
+
+            object economy = ctor.Invoke(new object[] { new[] { " mechanical: 6" } });
+
+            busXp.SetValue(economy, 0);
+            int[] level = (int[])busLvl.Invoke(economy, null);
+            Check(level[0] == 0 && level[1] == 200, "coach level 0 / 200", $"{level[0]} / {level[1]}");
+
+            busXp.SetValue(economy, 11100);
+            level = (int[])busLvl.Invoke(economy, null);
+            Check(level[0] == 10 && level[1] == 13400, "coach level 10 / 13400", $"{level[0]} / {level[1]}");
+
+            busXp.SetValue(economy, 99700);
+            level = (int[])busLvl.Invoke(economy, null);
+            Check(level[0] == 30 && level[1] == 106500, "coach level 30 / 106500", $"{level[0]} / {level[1]}");
+
+            string withoutSkills = (string)printOut.Invoke(economy, new object[] { 0u, "test" });
+            Check(!withoutSkills.Contains("long_duty"), "1.61 economy does not gain coach skills");
+
+            object withSkills = ctor.Invoke(new object[] { new[] { " mechanical: 6", " long_duty: 2", " ecodriving: 1" } });
+            string printed = (string)printOut.Invoke(withSkills, new object[] { 0u, "test" });
+            Check(printed.Contains(" long_duty: 2") && printed.Contains(" ecodriving: 1"),
+                "coach skills survive the save round-trip");
+        }
+        finally
+        {
+            dataField.SetValue(null, previousData);
+        }
+    }
+
+    static void RunZipCases()
+    {
+        Type zipType = typeof(TS_SE_Tool.FormMain).Assembly.GetType("TS_SE_Tool.Utilities.ZipDataUtilities");
+        Check(zipType != null, "ZipDataUtilities type found");
+        if (zipType == null)
+            return;
+
+        MethodInfo zip = zipType.GetMethod("zipText", BindingFlags.Static | BindingFlags.NonPublic);
+        MethodInfo unzip = zipType.GetMethod("unzipText", BindingFlags.Static | BindingFlags.NonPublic);
+        Check(zip != null && unzip != null, "ZipDataUtilities methods found");
+        if (zip == null || unzip == null)
+            return;
+
+        // The paste buttons run with whatever the clipboard holds; bad data must not throw.
+        Around(() =>
+        {
+            Check((string)unzip.Invoke(null, new object[] { null }) == null, "unzip null returns null");
+            Check((string)unzip.Invoke(null, new object[] { "" }) == null, "unzip empty returns null");
+            Check((string)unzip.Invoke(null, new object[] { "ZZ" }) == null, "unzip non-hex returns null");
+            Check(string.IsNullOrEmpty((string)unzip.Invoke(null, new object[] { "1F8B" })), "unzip truncated gzip returns empty");
+        }, "unzip invalid input");
+
+        Around(() =>
+        {
+            string data = "GPS_TruckPosition\r\n(0, 0, 0) (1; 0, 0, 0)";
+            string hex = BitConverter.ToString((byte[])zip.Invoke(null, new object[] { data })).Replace("-", "");
+            Check((string)unzip.Invoke(null, new object[] { hex }) == data, "zip/unzip round-trip");
+        }, "zip round-trip");
+
+        Around(() =>
+        {
+            // Whatever a user has in the clipboard must fail as null, never as an exception.
+            Random rnd = new Random(4321);
+            string alphabet = "0123456789ABCDEFabcdefXYZ _-\r\n{}[]:;\"'";
+            int bad = 0;
+
+            for (int i = 0; i < 1000; i++)
+            {
+                int len = rnd.Next(0, 120);
+                char[] chars = new char[len];
+                for (int j = 0; j < len; j++)
+                    chars[j] = alphabet[rnd.Next(alphabet.Length)];
+
+                try { unzip.Invoke(null, new object[] { new string(chars) }); }
+                catch (Exception ex)
+                {
+                    bad++;
+                    if (bad == 1)
+                        Console.WriteLine("FAIL: unzip fuzz threw " + (ex.InnerException ?? ex).Message);
+                }
+            }
+
+            Check(bad == 0, "unzip fuzz (1000 random strings)");
+        }, "unzip fuzz");
+    }
+
+    static void RunBusModelFuzz()
+    {
+        Assembly asm = typeof(TS_SE_Tool.FormMain).Assembly;
+        Type economyType = asm.GetType("TS_SE_Tool.Save.Items.Economy");
+        Type siiType = asm.GetType("TS_SE_Tool.Save.Items.SiiNunit");
+        if (economyType == null || siiType == null) { Check(false, "Economy/SiiNunit for fuzz"); return; }
+
+        ConstructorInfo ctor = economyType.GetConstructor(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public, null, new[] { typeof(string[]) }, null);
+        MethodInfo printOut = economyType.GetMethod("PrintOut", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public, null, new[] { typeof(uint), typeof(string) }, null);
+        if (ctor == null || printOut == null) { Check(false, "Economy fuzz members"); return; }
+
+        FieldInfo dataField = typeof(TS_SE_Tool.FormMain).GetField("SiiNunitData", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public);
+        object previous = dataField.GetValue(null);
+        dataField.SetValue(null, Activator.CreateInstance(siiType, true));
+
+        try
+        {
+            Random rnd = new Random(20261212);
+            string[] fields = { "bus_experience_points", "bus_total_distance", "bus_finished_job_count", "bus_cancelled_job_count", "bus_total_passengers", "bus_total_stops", "bus_game_time", "bus_playing_time" };
+
+            for (int i = 0; i < 100; i++)
+            {
+                int[] values = new int[fields.Length];
+                for (int f = 0; f < fields.Length; f++)
+                    values[f] = rnd.Next(0, int.MaxValue);
+
+                string[] skillNames = { "long_duty", "tight_schedule", "satisfaction_decrease", "low_acceleration", "satisfaction_increase", "ecodriving" };
+                int[] skills = new int[skillNames.Length];
+                string[] lines = new string[fields.Length + skillNames.Length];
+
+                int li = 0;
+                for (int f = 0; f < fields.Length; f++)
+                {
+                    lines[li++] = " " + fields[f] + ": " + values[f];
+                }
+                for (int s = 0; s < skillNames.Length; s++)
+                {
+                    skills[s] = rnd.Next(0, 4);
+                    lines[li++] = " " + skillNames[s] + ": " + skills[s];
+                }
+
+                object economy = ctor.Invoke(new object[] { lines });
+                string printed = (string)printOut.Invoke(economy, new object[] { 0u, "fuzz" });
+
+                for (int f = 0; f < fields.Length; f++)
+                    Check(printed.Contains(" " + fields[f] + ": " + values[f] + Environment.NewLine),
+                        "fuzz keeps " + fields[f], values[f].ToString());
+
+                for (int s = 0; s < skillNames.Length; s++)
+                    Check(printed.Contains(" " + skillNames[s] + ": " + skills[s] + Environment.NewLine),
+                        "fuzz keeps skill " + skillNames[s], skills[s].ToString());
+            }
+        }
+        finally
+        {
+            dataField.SetValue(null, previous);
+        }
+    }
+
+    static void RunPlayerLevelCases()
+    {
+        Assembly asm = typeof(TS_SE_Tool.FormMain).Assembly;
+        Type economyType = asm.GetType("TS_SE_Tool.Save.Items.Economy");
+        if (economyType == null) { Check(false, "Economy type for levels"); return; }
+
+        ConstructorInfo ctor = economyType.GetConstructor(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public, null, new[] { typeof(string[]) }, null);
+        MethodInfo setExp = economyType.GetMethod("setPlayerExp", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+        MethodInfo getLvl = economyType.GetMethod("getPlayerLvl", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+        if (ctor == null || setExp == null || getLvl == null) { Check(false, "Player level members"); return; }
+
+        object economy = ctor.Invoke(new object[] { new[] { " experience_points: 0" } });
+
+        foreach (int wanted in new[] { 0, 1, 9, 10, 18, 30, 50, 100, 150 })
+        {
+            setExp.Invoke(economy, new object[] { wanted });
+            int[] level = (int[])getLvl.Invoke(economy, null);
+            Check(level[0] == wanted, "setPlayerExp(" + wanted + ")", "got " + level[0]);
+        }
+
+        setExp.Invoke(economy, new object[] { -5 });
+        Check(((int[])getLvl.Invoke(economy, null))[0] == 0, "setPlayerExp(-5) clamps to 0");
+        setExp.Invoke(economy, new object[] { 500 });
+        Check(((int[])getLvl.Invoke(economy, null))[0] == 150, "setPlayerExp(500) clamps to 150");
+    }
+
+    static void RunVersionCases()
+    {
+        Assembly asm = typeof(TS_SE_Tool.FormMain).Assembly;
+        Type webType = asm.GetType("TS_SE_Tool.Utilities.Web_Utilities");
+        if (webType == null) { Check(false, "Web_Utilities type"); return; }
+
+        FieldInfo external = webType.GetField("External", BindingFlags.Static | BindingFlags.Public);
+        MethodInfo check = webType.GetMethod("CheckNewVersionStatus", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+        if (external == null || check == null) { Check(false, "version compare members"); return; }
+
+        object instance = external.GetValue(null);
+        string local = asm.GetName().Version.ToString();
+
+        Check((bool?)check.Invoke(instance, new object[] { new[] { "999.0", "" } }) == true, "newer remote version detected");
+        Check((bool?)check.Invoke(instance, new object[] { new[] { "0.0.1", "" } }) == false, "older remote version ignored");
+        Check((bool?)check.Invoke(instance, new object[] { new[] { local, "" } }) == false, "same version is not newer", local);
+        Check((bool?)check.Invoke(instance, new object[] { new[] { "not-a-version", "" } }) == null, "garbage version is ignored");
+    }
+
+    static void RunSaveModelCases()
+    {
+        Assembly asm = typeof(TS_SE_Tool.FormMain).Assembly;
+        Type siiType = asm.GetType("TS_SE_Tool.Save.Items.SiiNunit");
+        Type economyType = asm.GetType("TS_SE_Tool.Save.Items.Economy");
+        if (siiType == null || economyType == null) { Check(false, "save model types"); return; }
+
+        FieldInfo dataField = typeof(TS_SE_Tool.FormMain).GetField("SiiNunitData", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public);
+        object previous = dataField.GetValue(null);
+
+        try
+        {
+            string[] save =
+            {
+                "SiiNunit",
+                "{",
+                "economy : _nameless.1 {",
+                " bank: _nameless.2",
+                " player: _nameless.3",
+                " game_time: 100",
+                " experience_points: 405699",
+                " adr: 6",
+                " long_dist: 6",
+                " heavy: 6",
+                " fragile: 6",
+                " urgent: 6",
+                " mechanical: 6",
+                " long_duty: 2",
+                " tight_schedule: 1",
+                " satisfaction_decrease: 0",
+                " low_acceleration: 3",
+                " satisfaction_increase: 0",
+                " ecodriving: 2",
+                " future_economy_field: 42",
+                " bus_stops: 1",
+                " bus_stops[0]: bus_stop.city.beograd",
+                " bus_job_log: _nameless.4",
+                " bus_experience_points: 11100",
+                " bus_total_distance: 100",
+                "}",
+                "bank : _nameless.2 {",
+                " money_account: 1000",
+                "}",
+                "player : _nameless.3 {",
+                " assigned_truck: null",
+                " current_bus_job: _nameless.5",
+                "}",
+                "bus_stop : bus_stop.city.beograd {",
+                " discovered: true",
+                " lines_offer: 0",
+                "}",
+                "bus_job_log : _nameless.4 {",
+                " version: 0",
+                " entries: 1",
+                " entries[0]: _nameless.6",
+                "}",
+                "bus_job_log_entry : _nameless.6 {",
+                " reward: 100",
+                "}",
+                "player_bus_job : _nameless.5 {",
+                " job_type: \"regular\"",
+                " stages: 1",
+                " stages[0]: _nameless.7",
+                " stage_idx: 0",
+                " passengers: 10",
+                "}",
+                "player_bus_job_stage : _nameless.7 {",
+                " source_bus_stop: bus_stop.city.beograd",
+                " target_bus_stop: bus_stop.city.novisad",
+                " planned_distance: 100",
+                " travelled_distance: 50",
+                "}",
+                "line_offer_data : _nameless.8 {",
+                " type: \"regular\"",
+                "}",
+                "future_block : _nameless.9 {",
+                " some_field: 5",
+                "}",
+                "}"
+            };
+
+            object sii = Activator.CreateInstance(siiType, BindingFlags.Instance | BindingFlags.NonPublic, null, new object[] { save }, null);
+            dataField.SetValue(null, sii);
+
+            string printed = (string)siiType.GetMethod("PrintOut", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public, null, new[] { typeof(uint) }, null).Invoke(sii, new object[] { 0u });
+
+            Check(printed.Contains("bus_stop : bus_stop.city.beograd"), "round-trip keeps bus stop");
+            Check(printed.Contains("bus_job_log_entry : _nameless.6"), "round-trip keeps bus job log entry");
+            Check(printed.Contains("player_bus_job : _nameless.5"), "round-trip keeps current bus job");
+            Check(printed.Contains("player_bus_job_stage : _nameless.7"), "round-trip keeps bus job stage");
+            Check(printed.Contains("line_offer_data : _nameless.8"), "round-trip keeps line offer");
+            Check(printed.Contains("future_block : _nameless.9"), "round-trip keeps unknown block");
+            Check(printed.Contains(" future_economy_field: 42"), "round-trip keeps unknown economy field");
+            Check(printed.Contains(" long_duty: 2"), "round-trip keeps coach skill");
+
+            Check(CountText(printed, "bus_stop : ") == 1, "bus stop is not duplicated");
+            Check(CountText(printed, "player_bus_job : ") == 1, "current bus job is not duplicated");
+            Check(CountText(printed, "line_offer_data : ") == 1, "line offer is not duplicated");
+            Check(CountText(printed, " future_economy_field: ") == 1, "unknown economy field is not duplicated");
+
+            object economy = siiType.GetProperty("Economy", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).GetValue(sii);
+            PropertyInfo xpProp = economyType.GetProperty("bus_experience_points", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+            PropertyInfo skillProp = economyType.GetProperty("long_duty", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+            Check(Convert.ToInt32(xpProp.GetValue(economy)) == 11100, "economy parsed coach XP");
+            Check(Convert.ToInt32(skillProp.GetValue(economy)) == 2, "economy parsed coach skill");
+
+            int[] level = (int[])economyType.GetMethod("getBusLvl", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).Invoke(economy, null);
+            Check(level[0] == 10 && level[1] == 13400, "economy parsed coach level", level[0] + " / " + level[1]);
+        }
+        finally
+        {
+            dataField.SetValue(null, previous);
+        }
+    }
+
+    static int CountText(string haystack, string needle)
+    {
+        int count = 0;
+        for (int i = haystack.IndexOf(needle, StringComparison.Ordinal); i >= 0;
+             i = haystack.IndexOf(needle, i + needle.Length, StringComparison.Ordinal))
+            count++;
+        return count;
     }
 
     static void RunColorCases()

@@ -434,6 +434,9 @@ namespace TS_SE_Tool.Save.Items
                     case "car_job_generator":
                     case "line_offer_data":
                     case "bus_job_log_entry":
+                    case "player_bus_job":
+                    case "player_bus_job_stage":
+                    case "player_bus_passenger":
                         {
                             SiiNitems.Add(nameless, new Unidentified(GetLines()));
                             break;

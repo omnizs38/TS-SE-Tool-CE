@@ -169,7 +169,6 @@ namespace TS_SE_Tool
             this.labelFreightMarketSource = new System.Windows.Forms.Label();
             this.comboBoxFreightMarketSourceCity = new System.Windows.Forms.ComboBox();
             this.tabPageCargoMarket = new System.Windows.Forms.TabPage();
-            this.label1 = new System.Windows.Forms.Label();
             this.labelCMTrailerType = new System.Windows.Forms.Label();
             this.comboBoxCMTrailerTypes = new System.Windows.Forms.ComboBox();
             this.buttonCargoMarketRandomizeCargoCompany = new System.Windows.Forms.Button();
@@ -1928,7 +1927,6 @@ namespace TS_SE_Tool
             // 
             // tabPageCargoMarket
             // 
-            this.tabPageCargoMarket.Controls.Add(this.label1);
             this.tabPageCargoMarket.Controls.Add(this.labelCMTrailerType);
             this.tabPageCargoMarket.Controls.Add(this.comboBoxCMTrailerTypes);
             this.tabPageCargoMarket.Controls.Add(this.buttonCargoMarketRandomizeCargoCompany);
@@ -1948,16 +1946,6 @@ namespace TS_SE_Tool
             this.tabPageCargoMarket.TabIndex = 6;
             this.tabPageCargoMarket.Text = "CargoMarket";
             this.tabPageCargoMarket.UseVisualStyleBackColor = true;
-            // 
-            // label1
-            // 
-            this.label1.Font = new System.Drawing.Font("Microsoft Sans Serif", 21.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(204)));
-            this.label1.Location = new System.Drawing.Point(3, 258);
-            this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(562, 202);
-            this.label1.TabIndex = 20;
-            this.label1.Text = "Work In Progres";
-            this.label1.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // labelCMTrailerType
             // 
@@ -2657,7 +2645,6 @@ namespace TS_SE_Tool
         private System.Windows.Forms.Label labelPlayerExperience;
         private System.Windows.Forms.Label labelCMTrailerType;
         private System.Windows.Forms.ComboBox comboBoxCMTrailerTypes;
-        private System.Windows.Forms.Label label1;
         private System.Windows.Forms.ComboBox comboBoxFreightMarketTrailerVariant;
         private System.Windows.Forms.ComboBox comboBoxFreightMarketTrailerDef;
         private System.Windows.Forms.Label labelFreightMarketTrailer;

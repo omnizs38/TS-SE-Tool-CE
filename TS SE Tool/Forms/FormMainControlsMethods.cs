@@ -245,6 +245,10 @@ namespace TS_SE_Tool
             }
 
             GameType = _game;
+
+            if (tabPageBus != null)
+                tabPageBus.Visible = GameType == "ETS2";
+
             return true;
         }
 

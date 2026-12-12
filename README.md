@@ -11,7 +11,7 @@ Small tool for editing save files of **Euro Truck Simulator 2** and **American T
 * Custom paths for save files, local and Steam Cloud profiles.
 * Edit player level, XP and skills.
 * Edit the money on the account.
-* Edit basic Coaches DLC statistics (bus experience, distance, jobs, passengers).
+* Edit Coaches DLC progress: coach experience and skills, statistics, bus stops and job log.
 * Edit and share saved user colors for trucks and trailers.
 * Visit cities and unlock cargo from discovered cities.
 * Buy and/or upgrade garages.

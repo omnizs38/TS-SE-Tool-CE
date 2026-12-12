@@ -1,0 +1,29 @@
+tabPageBus;Autobus
+labelCoachCareerHeader;Carriera da autista di autobus
+labelCoachSkillsHeader;Abilità da autista di autobus
+labelCoachStopsHeader;Fermate dell'autobus
+labelCoachLogHeader;Registro dei viaggi in autobus
+labelCoachCurrentJob;Viaggio in autobus attuale
+labelCoachNote;Solo DLC Coaches (ETS2 1.62+). I valori vengono scritti al salvataggio.
+labelCoachExperience;Punti esperienza autobus
+labelCoachLevel;Livello autobus
+labelCoachNextLevel;XP per il livello successivo
+labelCoachDistance;Distanza in autobus (km)
+labelCoachFinishedJobs;Viaggi in autobus completati
+labelCoachCancelledJobs;Viaggi in autobus annullati
+labelCoachPassengers;Passeggeri totali
+labelCoachStops;Fermate totali
+labelCoachGameTime;Tempo di gioco autobus (min)
+labelCoachPlayingTime;Tempo di gioco reale autobus (min)
+labelCoachSkill0;Servizi più lunghi
+labelCoachSkill1;Orari impegnativi
+labelCoachSkill2;Servizio premium
+labelCoachSkill3;Viaggio morbido
+labelCoachSkill4;Preferito dai passeggeri
+labelCoachSkill5;Eco-guida
+labelCoachStopsDiscovered;Fermate scoperte
+buttonCoachDiscoverAll;Scopri tutte le fermate
+labelCoachLogJobs;Viaggi registrati
+labelCoachLogDistance;Distanza registrata (km)
+labelCoachLogPassengers;Passeggeri registrati
+labelCoachLogEarnings;Guadagni registrati

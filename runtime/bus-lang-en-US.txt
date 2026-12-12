@@ -1,0 +1,29 @@
+tabPageBus;Coaches
+labelCoachCareerHeader;Coach career
+labelCoachSkillsHeader;Coach skills
+labelCoachStopsHeader;Bus stops
+labelCoachLogHeader;Coach job log
+labelCoachCurrentJob;Current coach job
+labelCoachNote;Coaches DLC (ETS2 1.62+) only. Values are written when the save file is saved.
+labelCoachExperience;Coach experience points
+labelCoachLevel;Coach level
+labelCoachNextLevel;Next level XP
+labelCoachDistance;Coach distance (km)
+labelCoachFinishedJobs;Finished coach jobs
+labelCoachCancelledJobs;Cancelled coach jobs
+labelCoachPassengers;Total passengers
+labelCoachStops;Total bus stops
+labelCoachGameTime;Coach game time (min)
+labelCoachPlayingTime;Coach playing time (min)
+labelCoachSkill0;Longer duties
+labelCoachSkill1;Demanding timetables
+labelCoachSkill2;Premium service
+labelCoachSkill3;Cushioned journey
+labelCoachSkill4;Passenger favorite
+labelCoachSkill5;Eco-driving
+labelCoachStopsDiscovered;Bus stops discovered
+buttonCoachDiscoverAll;Discover all bus stops
+labelCoachLogJobs;Logged coach jobs
+labelCoachLogDistance;Logged distance (km)
+labelCoachLogPassengers;Logged passengers
+labelCoachLogEarnings;Logged earnings

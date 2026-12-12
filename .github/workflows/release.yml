@@ -31,14 +31,22 @@ jobs:
           } else {
             $tag = (git describe --tags --abbrev=0)
           }
-          "tag=$tag" >> $env:GITHUB_OUTPUT
-          "version=$($tag -replace '^v', '')" >> $env:GITHUB_OUTPUT
+          $version = $tag -replace '^v', ''
 
-          # The update check compares against AssemblyInfo; a mismatched tag makes every install re-download forever
-          $asmVersion = (Select-String -Path "TS SE Tool/Properties/AssemblyInfo.cs" -Pattern 'AssemblyVersion\("([0-9.]+)"\)').Matches[0].Groups[1].Value
-          if ($asmVersion -ne ($tag -replace '^v', '')) {
-            throw "AssemblyInfo version $asmVersion does not match tag $tag. Bump AssemblyInfo.cs before tagging."
+          if ($version -notmatch '^\d+(\.\d+){0,3}$') {
+            throw "Tag $tag must be numeric (v1.2.3 or v1.2.3.4) to become the assembly version."
           }
+
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          "version=$version" >> $env:GITHUB_OUTPUT
+
+          # Stamp the version from the tag; AssemblyInfo.cs is not edited by hand per release.
+          # The update check compares the assembly version with the tag, so the two must match.
+          $asmFile = "TS SE Tool/Properties/AssemblyInfo.cs"
+          $asmText = [IO.File]::ReadAllText($asmFile, [Text.Encoding]::UTF8)
+          $asmText = $asmText -replace 'AssemblyVersion\("[0-9.]+"\)', "AssemblyVersion(`"$version`")"
+          $asmText = $asmText -replace 'AssemblyFileVersion\("[0-9.]+"\)', "AssemblyFileVersion(`"$version`")"
+          [IO.File]::WriteAllText($asmFile, $asmText, (New-Object Text.UTF8Encoding($false)))
 
       - name: Download runtime assets
         shell: pwsh
@@ -56,19 +64,27 @@ jobs:
 
           function Add-LangKeys($file, $extra) {
             if (-not (Test-Path $file) -or -not (Test-Path $extra)) { return }
-            $content = Get-Content $file -Raw
-            if ($content.Length -gt 0 -and -not $content.EndsWith("`n")) { Add-Content $file "" }
-            $keys = @(Get-Content $file | ForEach-Object { ($_ -split ';', 2)[0] })
-            Get-Content $extra | ForEach-Object {
+            $lines = @(Get-Content $file -Encoding utf8)
+            $keys = @($lines | ForEach-Object { ($_ -split ';', 2)[0] })
+            Get-Content $extra -Encoding utf8 | ForEach-Object {
               if ($_ -and -not $_.StartsWith('[')) {
                 $key = ($_ -split ';', 2)[0]
-                if ($keys -notcontains $key) { Add-Content $file $_ -Encoding utf8 }
+                $index = [Array]::IndexOf($keys, $key)
+                # Replace in place: a key merged by an older build may already be there in a broken encoding
+                if ($index -ge 0) { $lines[$index] = $_ } else { $lines += $_; $keys += $key }
               }
             }
+            Set-Content $file $lines -Encoding utf8
           }
 
-          Add-LangKeys "assets/lang/Default/lngfile.txt" "runtime/bus-lang-default.txt"
-          Add-LangKeys "assets/lang/ru-RU/lngfile.txt" "runtime/bus-lang-ru-RU.txt"
+          Get-ChildItem "assets/lang" -Directory | ForEach-Object {
+            $extra = "runtime/bus-lang-$($_.Name).txt"
+            if (-not (Test-Path $extra)) { $extra = "runtime/bus-lang-$($_.Name.ToLowerInvariant()).txt" }
+            Add-LangKeys (Join-Path $_.FullName "lngfile.txt") $extra
+          }
+
+          New-Item -ItemType Directory -Force "assets/img" | Out-Null
+          Copy-Item "runtime/*.png" "assets/img" -Force
 
       - name: Build application
         shell: pwsh

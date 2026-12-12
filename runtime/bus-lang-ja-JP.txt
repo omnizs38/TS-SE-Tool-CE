@@ -1,0 +1,29 @@
+tabPageBus;コーチ
+labelCoachCareerHeader;コーチ運転手のキャリア
+labelCoachSkillsHeader;コーチ運転手のスキル
+labelCoachStopsHeader;バス停
+labelCoachLogHeader;コーチ運行ログ
+labelCoachCurrentJob;現在のコーチ便
+labelCoachNote;Coaches DLC（ETS2 1.62+）専用。値はセーブ時に書き込まれます。
+labelCoachExperience;コーチ経験値
+labelCoachLevel;コーチレベル
+labelCoachNextLevel;次のレベルまでのXP
+labelCoachDistance;コーチ走行距離 (km)
+labelCoachFinishedJobs;完了したコーチ便
+labelCoachCancelledJobs;キャンセルしたコーチ便
+labelCoachPassengers;総乗客数
+labelCoachStops;総バス停数
+labelCoachGameTime;コーチゲーム時間 (分)
+labelCoachPlayingTime;コーチプレイ時間 (分)
+labelCoachSkill0;長時間運行
+labelCoachSkill1;厳しい時刻表
+labelCoachSkill2;プレミアムサービス
+labelCoachSkill3;快適な走行
+labelCoachSkill4;乗客のお気に入り
+labelCoachSkill5;エコドライビング
+labelCoachStopsDiscovered;発見済みのバス停
+buttonCoachDiscoverAll;すべてのバス停を発見
+labelCoachLogJobs;ログのコーチ便
+labelCoachLogDistance;ログの走行距離 (km)
+labelCoachLogPassengers;ログの乗客数
+labelCoachLogEarnings;ログの収益

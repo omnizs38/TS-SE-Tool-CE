@@ -1,0 +1,29 @@
+tabPageBus;Otobüsler
+labelCoachCareerHeader;Otobüs sürücüsü kariyeri
+labelCoachSkillsHeader;Otobüs sürücüsü becerileri
+labelCoachStopsHeader;Otobüs durakları
+labelCoachLogHeader;Otobüs sefer günlüğü
+labelCoachCurrentJob;Mevcut otobüs seferi
+labelCoachNote;Yalnızca Coaches DLC (ETS2 1.62+). Değerler kayıt sırasında yazılır.
+labelCoachExperience;Otobüs deneyim puanları
+labelCoachLevel;Otobüs seviyesi
+labelCoachNextLevel;Sonraki seviye XP
+labelCoachDistance;Otobüs mesafesi (km)
+labelCoachFinishedJobs;Tamamlanan otobüs seferleri
+labelCoachCancelledJobs;İptal edilen otobüs seferleri
+labelCoachPassengers;Toplam yolcu
+labelCoachStops;Toplam otobüs durağı
+labelCoachGameTime;Otobüs oyun süresi (dk)
+labelCoachPlayingTime;Otobüs gerçek oyun süresi (dk)
+labelCoachSkill0;Daha uzun görevler
+labelCoachSkill1;Zorlu tarifeler
+labelCoachSkill2;Premium hizmet
+labelCoachSkill3;Yumuşak yolculuk
+labelCoachSkill4;Yolcu favorisi
+labelCoachSkill5;Eko sürüş
+labelCoachStopsDiscovered;Keşfedilen duraklar
+buttonCoachDiscoverAll;Tüm durakları keşfet
+labelCoachLogJobs;Günlükteki seferler
+labelCoachLogDistance;Günlükteki mesafe (km)
+labelCoachLogPassengers;Günlükteki yolcular
+labelCoachLogEarnings;Günlükteki kazanç

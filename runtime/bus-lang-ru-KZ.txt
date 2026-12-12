@@ -1,0 +1,29 @@
+tabPageBus;Автобусы
+labelCoachCareerHeader;Карьера водителя автобуса
+labelCoachSkillsHeader;Навыки водителя автобуса
+labelCoachStopsHeader;Автобусные остановки
+labelCoachLogHeader;Журнал рейсов
+labelCoachCurrentJob;Текущий рейс
+labelCoachNote;Только для DLC Coaches (ETS2 1.62+). Значения записываются при сохранении сейва.
+labelCoachExperience;Опыт водителя автобуса
+labelCoachLevel;Уровень
+labelCoachNextLevel;Опыт до следующего уровня
+labelCoachDistance;Пробег автобуса (км)
+labelCoachFinishedJobs;Завершено рейсов
+labelCoachCancelledJobs;Отменено рейсов
+labelCoachPassengers;Перевезено пассажиров
+labelCoachStops;Всего остановок
+labelCoachGameTime;Игровое время (мин)
+labelCoachPlayingTime;Время в игре (мин)
+labelCoachSkill0;Длинные рейсы
+labelCoachSkill1;Плотное расписание
+labelCoachSkill2;Премиум-сервис
+labelCoachSkill3;Плавная езда
+labelCoachSkill4;Любимец пассажиров
+labelCoachSkill5;Эко-вождение
+labelCoachStopsDiscovered;Открыто остановок
+buttonCoachDiscoverAll;Открыть все остановки
+labelCoachLogJobs;Рейсов в журнале
+labelCoachLogDistance;Пробег по журналу (км)
+labelCoachLogPassengers;Пассажиров по журналу
+labelCoachLogEarnings;Заработано по журналу

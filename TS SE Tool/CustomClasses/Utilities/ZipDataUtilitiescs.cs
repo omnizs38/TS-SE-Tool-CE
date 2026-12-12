@@ -43,6 +43,9 @@ namespace TS_SE_Tool.Utilities
 
         internal static string unzipText(string _sbytes)
         {
+            if (string.IsNullOrEmpty(_sbytes) || _sbytes.Length % 2 != 0)
+                return null;
+
             string[] pairs = new string[_sbytes.Length / 2];
             byte[] bytes;
 
@@ -63,17 +66,20 @@ namespace TS_SE_Tool.Utilities
                 return null;
             }
 
-            if (bytes == null)
+            try
+            {
+                using (Stream memInput = new MemoryStream(bytes))
+                    using (GZipStream zipInput = new GZipStream(memInput, CompressionMode.Decompress))
+                        using (StreamReader reader = new StreamReader(zipInput))
+                        {
+                            return reader.ReadToEnd();
+                        }
+            }
+            catch
+            {
+                // Not our gzip data (empty clipboard, other app's text) - callers show a hint.
                 return null;
-
-            using (Stream memInput = new MemoryStream(bytes))
-                using (GZipStream zipInput = new GZipStream(memInput, CompressionMode.Decompress))
-                    using (StreamReader reader = new StreamReader(zipInput))
-                    {
-                        string text = reader.ReadToEnd();
-
-                        return text;
-                    }
+            }
         }
 
         internal static void makeZipArchive(string _zipFilePath, List<string> _filesToZip)

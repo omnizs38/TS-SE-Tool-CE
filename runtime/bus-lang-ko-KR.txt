@@ -1,0 +1,29 @@
+tabPageBus;코치
+labelCoachCareerHeader;코치 기사 경력
+labelCoachSkillsHeader;코치 기사 스킬
+labelCoachStopsHeader;버스 정류장
+labelCoachLogHeader;코치 운행 기록
+labelCoachCurrentJob;현재 코치 운행
+labelCoachNote;Coaches DLC(ETS2 1.62+) 전용. 값은 저장 시 기록됩니다.
+labelCoachExperience;코치 경험치
+labelCoachLevel;코치 레벨
+labelCoachNextLevel;다음 레벨까지 XP
+labelCoachDistance;코치 주행 거리 (km)
+labelCoachFinishedJobs;완료한 코치 운행
+labelCoachCancelledJobs;취소한 코치 운행
+labelCoachPassengers;총 승객 수
+labelCoachStops;총 버스 정류장 수
+labelCoachGameTime;코치 게임 시간 (분)
+labelCoachPlayingTime;코치 플레이 시간 (분)
+labelCoachSkill0;장거리 운행
+labelCoachSkill1;빡빡한 시간표
+labelCoachSkill2;프리미엄 서비스
+labelCoachSkill3;부드러운 주행
+labelCoachSkill4;승객 선호
+labelCoachSkill5;에코 드라이빙
+labelCoachStopsDiscovered;발견한 버스 정류장
+buttonCoachDiscoverAll;모든 정류장 발견
+labelCoachLogJobs;기록된 코치 운행
+labelCoachLogDistance;기록된 거리 (km)
+labelCoachLogPassengers;기록된 승객
+labelCoachLogEarnings;기록된 수익

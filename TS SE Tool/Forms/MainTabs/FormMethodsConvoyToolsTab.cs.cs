@@ -26,6 +26,12 @@ namespace TS_SE_Tool
         //Convoy tools tab
         private void buttonGPSCurrentPositionCopy_Click(object sender, EventArgs e)
         {
+            if (SiiNunitData == null)
+            {
+                MessageBox.Show("Load a save file first.");
+                return;
+            }
+
             string tempString = "GPS_TruckPosition\r\n";
 
             tempString += SiiNunitData.Player.my_truck_placement;
@@ -37,9 +43,22 @@ namespace TS_SE_Tool
         private void buttonGPSCurrentPositionPaste_Click(object sender, EventArgs e)
         {
             //UserCompanyAssignedTruckPlacement
+            if (SiiNunitData == null)
+            {
+                MessageBox.Show("Load a save file first.");
+                return;
+            }
+
             try
             {
                 string inputData = Utilities.ZipDataUtilities.unzipText(Clipboard.GetText());
+
+                if (string.IsNullOrEmpty(inputData))
+                {
+                    MessageBox.Show("The clipboard does not contain truck position data. Use \"Copy current position\" first.");
+                    return;
+                }
+
                 string[] Lines = inputData.Split(new string[] { "\r\n" }, StringSplitOptions.None);
 
                 if (Lines[0] == "GPS_TruckPosition")
@@ -48,6 +67,12 @@ namespace TS_SE_Tool
                     for (int i = 1; i < Lines.Length; i++)
                     {
                         tempstr.Add(Lines[i]);
+                    }
+
+                    if (tempstr.Count == 0)
+                    {
+                        MessageBox.Show("The clipboard does not contain valid truck position data.");
+                        return;
                     }
 
                     SiiNunitData.Player.my_truck_placement = new Vector_3f_4f(tempstr[0]);
@@ -59,7 +84,7 @@ namespace TS_SE_Tool
             }
             catch
             {
-                MessageBox.Show("Something gone wrong with decoding.");
+                MessageBox.Show("The clipboard does not contain valid truck position data.");
             }
         }
 
@@ -119,6 +144,13 @@ namespace TS_SE_Tool
             try
             {
                 string inputData = Utilities.ZipDataUtilities.unzipText(Clipboard.GetText());
+
+                if (string.IsNullOrEmpty(inputData))
+                {
+                    MessageBox.Show("The clipboard does not contain GPS route data. Use \"Copy GPS route\" first.");
+                    return;
+                }
+
                 string[] Lines = inputData.Split(new string[] { "\r\n" }, StringSplitOptions.None);
 
                 if (Lines[0] == "GPS_Path")
@@ -267,7 +299,7 @@ namespace TS_SE_Tool
             }
             catch
             {
-                MessageBox.Show("Something gone wrong with decoding.");
+                MessageBox.Show("The clipboard does not contain valid GPS route data.");
             }
         }
 

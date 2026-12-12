@@ -290,6 +290,15 @@ namespace TS_SE_Tool
 
             imgpaths = new string[] { @"img\profiles.dds", @"img\comp_man.dds", @"img\truck_service.dds", @"img\trailers.dds", @"img\company_job.dds", @"img\cargo_market.dds", @"img\maps.dds" };
             TabpagesImages.Images.AddRange (ExtImgLoader(imgpaths, 64, 64, 64, 0));
+            // Coaches tab icon; release assets ship img/bus.png next to the DDS tab icons.
+            try
+            {
+                TabpagesImages.Images.Add(Bitmap.FromFile(@"img\bus.png"));
+            }
+            catch (Exception ex)
+            {
+                IO_Utilities.LogWriter("Could not load img\\bus.png: " + ex.Message);
+            }
             //Garages
             imgpaths = new string[] { @"img\garage_free_ico.dds", @"img\garage_free_ico.dds", @"img\garage_small_ico.dds", @"img\garage_large_ico.dds", @"img\garage_free_ico.dds", @"img\garage_free_ico.dds", @"img\garage_tiny_ico.dds" };
             GaragesImg = ExtImgLoader(imgpaths, 32, 32, 0, 0);

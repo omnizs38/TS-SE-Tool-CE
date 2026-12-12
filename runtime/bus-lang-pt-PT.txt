@@ -1,0 +1,29 @@
+tabPageBus;Autocarros
+labelCoachCareerHeader;Carreira de motorista de autocarro
+labelCoachSkillsHeader;Competências de motorista de autocarro
+labelCoachStopsHeader;Paragens de autocarro
+labelCoachLogHeader;Registo de viagens de autocarro
+labelCoachCurrentJob;Viagem de autocarro atual
+labelCoachNote;Apenas DLC Coaches (ETS2 1.62+). Os valores são escritos ao guardar o jogo.
+labelCoachExperience;Pontos de experiência de autocarro
+labelCoachLevel;Nível de autocarro
+labelCoachNextLevel;XP para o próximo nível
+labelCoachDistance;Distância de autocarro (km)
+labelCoachFinishedJobs;Viagens de autocarro concluídas
+labelCoachCancelledJobs;Viagens de autocarro canceladas
+labelCoachPassengers;Total de passageiros
+labelCoachStops;Total de paragens
+labelCoachGameTime;Tempo de jogo de autocarro (min)
+labelCoachPlayingTime;Tempo real de jogo de autocarro (min)
+labelCoachSkill0;Serviços mais longos
+labelCoachSkill1;Horários exigentes
+labelCoachSkill2;Serviço premium
+labelCoachSkill3;Viagem suave
+labelCoachSkill4;Favorito dos passageiros
+labelCoachSkill5;Eco-condução
+labelCoachStopsDiscovered;Paragens descobertas
+buttonCoachDiscoverAll;Descobrir todas as paragens
+labelCoachLogJobs;Viagens registadas
+labelCoachLogDistance;Distância registada (km)
+labelCoachLogPassengers;Passageiros registados
+labelCoachLogEarnings;Ganhos registados

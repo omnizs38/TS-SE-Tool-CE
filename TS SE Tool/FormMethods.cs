@@ -474,7 +474,7 @@ namespace TS_SE_Tool
             //Tab pages
             tabControlMain.ImageList = TabpagesImages;
 
-            for (int i = 0; i < TabpagesImages.Images.Count; i++)
+            for (int i = 0; i < Math.Min(TabpagesImages.Images.Count, tabControlMain.TabPages.Count); i++)
             {
                 tabControlMain.TabPages[i].ImageIndex = i;
             }

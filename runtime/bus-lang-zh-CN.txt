@@ -1,0 +1,29 @@
+tabPageBus;客车
+labelCoachCareerHeader;客车司机生涯
+labelCoachSkillsHeader;客车司机技能
+labelCoachStopsHeader;公交站
+labelCoachLogHeader;客车行程日志
+labelCoachCurrentJob;当前客车行程
+labelCoachNote;仅限 Coaches DLC（ETS2 1.62+）。保存存档时写入数值。
+labelCoachExperience;客车经验值
+labelCoachLevel;客车等级
+labelCoachNextLevel;下一级所需 XP
+labelCoachDistance;客车里程 (km)
+labelCoachFinishedJobs;已完成客车行程
+labelCoachCancelledJobs;已取消客车行程
+labelCoachPassengers;总乘客数
+labelCoachStops;总公交站数
+labelCoachGameTime;客车游戏时间 (分)
+labelCoachPlayingTime;客车游玩时间 (分)
+labelCoachSkill0;更长班次
+labelCoachSkill1;严格时刻表
+labelCoachSkill2;高级服务
+labelCoachSkill3;平稳旅程
+labelCoachSkill4;乘客最爱
+labelCoachSkill5;节能驾驶
+labelCoachStopsDiscovered;已发现公交站
+buttonCoachDiscoverAll;发现所有公交站
+labelCoachLogJobs;日志中的客车行程
+labelCoachLogDistance;日志里程 (km)
+labelCoachLogPassengers;日志乘客数
+labelCoachLogEarnings;日志收入

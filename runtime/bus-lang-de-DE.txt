@@ -1,0 +1,29 @@
+tabPageBus;Busse
+labelCoachCareerHeader;Busfahrer-Karriere
+labelCoachSkillsHeader;Busfahrer-Fähigkeiten
+labelCoachStopsHeader;Bushaltestellen
+labelCoachLogHeader;Bus-Fahrtenbuch
+labelCoachCurrentJob;Aktuelle Busfahrt
+labelCoachNote;Nur Coaches-DLC (ETS2 1.62+). Werte werden beim Speichern geschrieben.
+labelCoachExperience;Erfahrungspunkte (Bus)
+labelCoachLevel;Bus-Level
+labelCoachNextLevel;XP bis zum nächsten Level
+labelCoachDistance;Bus-Distanz (km)
+labelCoachFinishedJobs;Abgeschlossene Busfahrten
+labelCoachCancelledJobs;Abgebrochene Busfahrten
+labelCoachPassengers;Passagiere insgesamt
+labelCoachStops;Bushaltestellen insgesamt
+labelCoachGameTime;Bus-Spielzeit (Min.)
+labelCoachPlayingTime;Bus-Spielzeit echt (Min.)
+labelCoachSkill0;Längere Dienste
+labelCoachSkill1;Anspruchsvolle Fahrpläne
+labelCoachSkill2;Premium-Service
+labelCoachSkill3;Sanfte Fahrt
+labelCoachSkill4;Passagierliebling
+labelCoachSkill5;Eco-Driving
+labelCoachStopsDiscovered;Entdeckte Bushaltestellen
+buttonCoachDiscoverAll;Alle Bushaltestellen entdecken
+labelCoachLogJobs;Busfahrten im Log
+labelCoachLogDistance;Distanz im Log (km)
+labelCoachLogPassengers;Passagiere im Log
+labelCoachLogEarnings;Einnahmen im Log
